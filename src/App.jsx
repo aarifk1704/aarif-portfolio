@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowDown, ArrowDownRight, ArrowUpRight, Award, BookOpen, BriefcaseBusiness,
   Code2, Coffee, ExternalLink, Github, GraduationCap, Instagram, Mail, MapPin,
