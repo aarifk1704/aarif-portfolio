@@ -21,7 +21,7 @@ const journey = [
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
-  const nav = [['About', '#about'], ['Journey', '#journey'], ['Activities', '#activities'], ['Learning', '#learning'], ['Contact', '#contact']];
+  const nav = [['About', '#about'], ['Experience', '#experience'], ['Journey', '#journey'], ['Activities', '#activities'], ['Learning', '#learning'], ['Contact', '#contact']];
 
   return (
     <div className="site-shell">
@@ -81,15 +81,27 @@ function App() {
           </div>
         </section>
 
+        <section className="content-section section-wrap experience-section" id="experience">
+          <div className="section-heading"><p className="eyebrow">02 / PROFESSIONAL EXPERIENCE</p><h2>People first.<br/><span className="muted">Service with purpose.</span></h2><p className="body-copy heading-note">A year of practical experience supporting students and families.</p></div>
+          <div className="experience-card">
+            <div className="experience-top"><div className="experience-icon"><BriefcaseBusiness size={21}/></div><span className="experience-duration">1 YEAR</span></div>
+            <span className="activity-meta">COUNSELING · EDUCATION</span>
+            <h3>Counselor</h3>
+            <p className="experience-place">Saral Shikshya Academy</p>
+            <p className="body-copy">Worked as a Counselor for one year, helping students and families with guidance and support. This experience strengthened my communication, listening, coordination and people-handling skills.</p>
+            <div className="experience-skills"><span>Student guidance</span><span>Communication</span><span>Active listening</span></div>
+          </div>
+        </section>
+
         <section className="content-section section-wrap journey-section" id="journey">
-          <div className="section-heading"><p className="eyebrow">02 / EDUCATION & TRAINING</p><h2>Learning that<br/><span className="muted">shapes my path.</span></h2><p className="body-copy heading-note">A snapshot of my education and additional training.</p></div>
+          <div className="section-heading"><p className="eyebrow">03 / EDUCATION & TRAINING</p><h2>Learning that<br/><span className="muted">shapes my path.</span></h2><p className="body-copy heading-note">A snapshot of my education and additional training.</p></div>
           <div className="timeline">
             {journey.map((item, i) => { const Icon = item.icon; return <article className="timeline-item" key={item.title}><div className="timeline-marker"><Icon size={18}/></div><div className="timeline-copy"><span className="timeline-year">{item.year}</span><h3>{item.title}</h3><p className="timeline-place">{item.place}</p><p className="body-copy">{item.detail}</p></div><span className="timeline-index">0{i + 1}</span></article>; })}
           </div>
         </section>
 
         <section className="content-section section-wrap" id="activities">
-          <div className="section-heading"><p className="eyebrow">03 / BEYOND THE CLASSROOM</p><h2>Taking part.<br/><span className="muted">Making a difference.</span></h2></div>
+          <div className="section-heading"><p className="eyebrow">04 / BEYOND THE CLASSROOM</p><h2>Taking part.<br/><span className="muted">Making a difference.</span></h2></div>
           <div className="activity-list">
             <article className="activity-card"><div className="activity-icon"><Award/></div><div><span className="activity-meta">2022 — 2024 · STUDENT LEADERSHIP</span><h3>Trinity Computer Council</h3><p className="body-copy">Served for two years and received a Certificate of Appreciation for my contribution.</p></div></article>
             <article className="activity-card"><div className="activity-icon"><Mic2/></div><div><span className="activity-meta">07 — 09 DECEMBER 2023 · CONFERENCE</span><h3>Model United Nations</h3><p className="body-copy">Participated in the MUN conference at Southwestern State College, representing Australia in a committee and engaging in debate, negotiation and collaborative problem-solving.</p></div></article>
@@ -98,12 +110,12 @@ function App() {
         </section>
 
         <section className="content-section section-wrap learning-section" id="learning">
-          <div className="section-heading"><p className="eyebrow">04 / CURRENTLY EXPLORING</p><h2>Building new<br/><span className="muted">digital skills.</span></h2></div>
+          <div className="section-heading"><p className="eyebrow">05 / CURRENTLY EXPLORING</p><h2>Building new<br/><span className="muted">digital skills.</span></h2></div>
           <div className="learning-content"><p className="about-lead">Curiosity is a work in progress.</p><p className="body-copy">Alongside my Management background, I’m learning the fundamentals of web development and databases. These are areas I’m actively practising rather than claiming as professional expertise.</p><div className="learning-tags">{learning.map((item, i) => <span key={item}><b>0{i + 1}</b>{item}</span>)}</div><div className="learning-note"><Code2 size={18}/><span>Learning by building, experimenting and improving.</span></div></div>
         </section>
 
         <section className="contact-section section-wrap" id="contact">
-          <p className="eyebrow">05 / GET IN TOUCH</p>
+          <p className="eyebrow">06 / GET IN TOUCH</p>
           <h2>Good things start<br/><span className="accent">with a conversation.</span></h2>
           <p className="body-copy contact-copy">Have an opportunity, a question or simply want to connect? I’d be glad to hear from you.</p>
           <a className="button button-primary contact-button" href="mailto:aarifk1704@gmail.com">Email me <Mail size={17}/></a>
