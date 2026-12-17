@@ -1,78 +1,121 @@
 import { useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, Github, Linkedin, Mail, Menu, X, Code2, Sparkles, Layers3, Download } from 'lucide-react';
+import {
+  ArrowDown, ArrowDownRight, ArrowUpRight, Award, BookOpen, BriefcaseBusiness,
+  Code2, Coffee, ExternalLink, Github, GraduationCap, Instagram, Mail, MapPin,
+  Menu, MessageCircle, Mic2, Phone, Users, X
+} from 'lucide-react';
 
-const skills = ['HTML', 'CSS', 'JavaScript', 'React', 'MySQL', 'Git & GitHub'];
-const projects = [
-  { number: '01', title: 'Project One', type: 'Web application', description: 'A space for a project you are proud of. Add a short explanation of what you built and the problem it solves.', tags: ['React', 'CSS'], link: '#' },
-  { number: '02', title: 'Project Two', type: 'Frontend project', description: 'Showcase another project here. Replace this sample content with your own work, screenshots and live link.', tags: ['JavaScript', 'HTML'], link: '#' },
-  { number: '03', title: 'Project Three', type: 'Database project', description: 'Use this card to highlight a database or full-stack project as your experience grows.', tags: ['MySQL', 'Development'], link: '#' }
+const learning = ['HTML & CSS', 'JavaScript', 'React', 'MySQL', 'Git & GitHub'];
+const socials = {
+  github: 'https://github.com/aarifk1704',
+  instagram: 'https://www.instagram.com/aarif.0301/',
+  facebook: 'https://www.facebook.com/profile.php?id=100076635099458'
+};
+
+const journey = [
+  { year: '2022 — 2024', title: '+2 Management', place: 'Trinity International Secondary School', detail: 'Built a foundation in management, communication and business studies.', icon: GraduationCap },
+  { year: 'Training', title: 'Intermediate Barista Training', place: 'Barista Coffee House', detail: 'Introductory professional training in coffee preparation and café service.', icon: Coffee },
+  { year: 'Certification', title: 'IELTS', place: 'IDP Education', detail: 'English-language proficiency test experience.', icon: BookOpen }
 ];
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
+  const nav = [['About', '#about'], ['Journey', '#journey'], ['Activities', '#activities'], ['Learning', '#learning'], ['Contact', '#contact']];
+
   return (
     <div className="site-shell">
       <header className="topbar">
-        <a className="brand" href="#home" onClick={closeMenu}><span className="brand-mark">A.</span><span>AARIF<span className="brand-dot">.</span></span></a>
+        <a className="brand" href="#home" onClick={closeMenu}><span className="brand-mark">AK</span><span>AARIF<span className="brand-dot">.</span></span></a>
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
         <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
-          {['About', 'Skills', 'Projects', 'Contact'].map(item => <a key={item} href={'#' + item.toLowerCase()} onClick={closeMenu}>{item}</a>)}
-          <a className="nav-cta" href="#contact" onClick={closeMenu}>Let's talk <ArrowUpRight size={15} /></a>
+          {nav.map(([label, href]) => <a key={label} href={href} onClick={closeMenu}>{label}</a>)}
+          <a className="nav-cta" href="#contact" onClick={closeMenu}>Let's connect <ArrowUpRight size={15}/></a>
         </nav>
       </header>
 
       <main>
         <section className="hero section-wrap" id="home">
           <div className="hero-copy">
-            <div className="eyebrow"><span className="status-dot" /> AVAILABLE TO LEARN & COLLABORATE</div>
+            <div className="eyebrow"><span className="status-dot"/> PERSONAL PORTFOLIO <span className="eyebrow-divider">/</span> NEPAL</div>
             <p className="intro">Hello, I'm</p>
-            <h1>Aarif<span className="accent"> Khan.</span></h1>
-            <h2>Aspiring <span>Web Developer</span></h2>
-            <p className="hero-description">I enjoy turning ideas into clean, thoughtful digital experiences. I'm learning, building, and always looking for the next problem to solve.</p>
+            <h1>Aarif<br/><span className="accent">Khan.</span></h1>
+            <h2>Management graduate <span>·</span> Curious learner</h2>
+            <p className="hero-description">I’m interested in people, business and technology. With a background in Management and a growing interest in web development, I enjoy learning new skills, taking on challenges and finding thoughtful ways to solve problems.</p>
             <div className="hero-actions">
-              <a className="button button-primary" href="#projects">Explore my work <ArrowUpRight size={17} /></a>
-              <a className="button button-ghost" href="#contact">Get in touch <ArrowDownRight size={17} /></a>
+              <a className="button button-primary" href="#about">Get to know me <ArrowUpRight size={17}/></a>
+              <a className="button button-ghost" href="#contact">Contact me <ArrowDownRight size={17}/></a>
             </div>
             <div className="social-row">
-              <a href="https://github.com/aarifk1704" target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={18}/></a>
-              <a href="mailto:hello@aarifk.com.np" aria-label="Email"><Mail size={18}/></a>
-              <span className="social-note">Based in Nepal · Open to opportunities</span>
+              <a href={socials.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={18}/></a>
+              <a href={socials.instagram} target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={18}/></a>
+              <a href={socials.facebook} target="_blank" rel="noreferrer" aria-label="Facebook"><ExternalLink size={17}/></a>
+              <span className="social-note"><MapPin size={13}/> Siraha, Nepal</span>
             </div>
           </div>
-          <div className="hero-art" aria-label="Decorative initials AK">
-            <div className="orbit orbit-one"></div><div className="orbit orbit-two"></div>
-            <div className="hero-glow"></div>
-            <div className="initial-card"><span className="initial-small">PORTFOLIO / 2026</span><strong>AK<span>.</span></strong><span className="initial-caption">DESIGN · CODE · CREATE</span></div>
-            <div className="float-chip chip-top"><Code2 size={16}/> Building with purpose</div>
-            <div className="float-chip chip-bottom"><Sparkles size={16}/> Always learning</div>
+          <div className="hero-visual">
+            <div className="visual-grid"/>
+            <div className="visual-ring ring-one"/><div className="visual-ring ring-two"/>
+            <div className="portrait-card">
+              <span className="portrait-kicker">A LITTLE INTRODUCTION</span>
+              <div className="portrait-monogram">A<span>K</span><i>.</i></div>
+              <div className="portrait-bottom"><span>LEARN<br/>GROW<br/>CONTRIBUTE</span><span className="portrait-year">2026<br/>PORTFOLIO</span></div>
+            </div>
+            <div className="float-chip chip-top"><Users size={16}/> People & communication</div>
+            <div className="float-chip chip-bottom"><Code2 size={16}/> Exploring technology</div>
+            <div className="visual-caption">BASED IN NEPAL <span>—</span> OPEN TO OPPORTUNITIES</div>
           </div>
-          <a className="scroll-cue" href="#about"><span></span> SCROLL TO EXPLORE</a>
+          <a className="scroll-cue" href="#about"><span/> SCROLL TO EXPLORE <ArrowDown size={13}/></a>
         </section>
 
         <section className="content-section section-wrap" id="about">
-          <div className="section-heading"><p className="eyebrow">01 / A LITTLE ABOUT ME</p><h2>Curious mind.<br/><span className="muted">Builder's mindset.</span></h2></div>
-          <div className="about-content"><p className="about-lead">I'm Aarif, an aspiring web developer with an interest in creating useful and engaging experiences on the web.</p><p className="body-copy">I'm developing my skills in frontend technologies, learning how applications work behind the scenes, and putting that knowledge into practice through personal projects. This portfolio is where I'll share that journey.</p><a className="text-link" href="#contact">More about my journey <ArrowUpRight size={16}/></a></div>
+          <div className="section-heading"><p className="eyebrow">01 / ABOUT ME</p><h2>Grounded in learning.<br/><span className="muted">Driven by curiosity.</span></h2></div>
+          <div className="about-content">
+            <p className="about-lead">I’m Aarif Khan — a motivated learner who enjoys working with people, exploring ideas and developing practical skills.</p>
+            <p className="body-copy">My academic background is in Management. Along the way, I’ve taken part in student leadership, public-speaking activities and community volunteering. I’m also building my knowledge of web technologies and digital tools, one project at a time.</p>
+            <div className="about-facts">
+              <div><span>01</span><strong>Management</strong><small>Academic foundation</small></div>
+              <div><span>02</span><strong>Communication</strong><small>People-focused mindset</small></div>
+              <div><span>03</span><strong>Technology</strong><small>Continuously learning</small></div>
+            </div>
+          </div>
         </section>
 
-        <section className="content-section section-wrap skills-section" id="skills">
-          <div className="section-heading"><p className="eyebrow">02 / WHAT I WORK WITH</p><h2>Tools of my<br/><span className="muted">trade.</span></h2></div>
-          <div className="skills-content"><p className="body-copy">Technologies I'm currently learning and using to bring ideas to life.</p><div className="skill-grid">{skills.map((skill, i) => <div className="skill-card" key={skill}><span>0{i + 1}</span><strong>{skill}</strong><ArrowUpRight size={16}/></div>)}</div></div>
+        <section className="content-section section-wrap journey-section" id="journey">
+          <div className="section-heading"><p className="eyebrow">02 / EDUCATION & TRAINING</p><h2>Learning that<br/><span className="muted">shapes my path.</span></h2><p className="body-copy heading-note">A snapshot of my education and additional training.</p></div>
+          <div className="timeline">
+            {journey.map((item, i) => { const Icon = item.icon; return <article className="timeline-item" key={item.title}><div className="timeline-marker"><Icon size={18}/></div><div className="timeline-copy"><span className="timeline-year">{item.year}</span><h3>{item.title}</h3><p className="timeline-place">{item.place}</p><p className="body-copy">{item.detail}</p></div><span className="timeline-index">0{i + 1}</span></article>; })}
+          </div>
         </section>
 
-        <section className="content-section section-wrap projects-section" id="projects">
-          <div className="projects-heading"><div><p className="eyebrow">03 / SELECTED WORK</p><h2>Things I've<br/><span className="muted">been building.</span></h2></div><p className="body-copy project-note">A growing collection of experiments and projects. More work will be added as I build.</p></div>
-          <div className="project-list">{projects.map(project => <article className="project-card" key={project.number}><div className="project-number">{project.number}</div><div className="project-main"><p className="project-type">{project.type}</p><h3>{project.title}</h3><p className="body-copy">{project.description}</p><div className="tag-row">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div></div><a className="project-link" href={project.link} aria-label={'Open ' + project.title}><ArrowUpRight/></a></article>)}</div>
+        <section className="content-section section-wrap" id="activities">
+          <div className="section-heading"><p className="eyebrow">03 / BEYOND THE CLASSROOM</p><h2>Taking part.<br/><span className="muted">Making a difference.</span></h2></div>
+          <div className="activity-list">
+            <article className="activity-card"><div className="activity-icon"><Award/></div><div><span className="activity-meta">2022 — 2024 · STUDENT LEADERSHIP</span><h3>Trinity Computer Council</h3><p className="body-copy">Served for two years and received a Certificate of Appreciation for my contribution.</p></div></article>
+            <article className="activity-card"><div className="activity-icon"><Mic2/></div><div><span className="activity-meta">07 — 09 DECEMBER 2023 · CONFERENCE</span><h3>Model United Nations</h3><p className="body-copy">Participated in the MUN conference at Southwestern State College, representing Australia in a committee and engaging in debate, negotiation and collaborative problem-solving.</p></div></article>
+            <article className="activity-card"><div className="activity-icon"><Users/></div><div><span className="activity-meta">2020 — 2024 · VOLUNTEERING</span><h3>Sagarmatha Teens Club</h3><p className="body-copy">Volunteered with a community organization raising awareness among teenagers about avoiding harmful activities and habits.</p></div></article>
+          </div>
+        </section>
+
+        <section className="content-section section-wrap learning-section" id="learning">
+          <div className="section-heading"><p className="eyebrow">04 / CURRENTLY EXPLORING</p><h2>Building new<br/><span className="muted">digital skills.</span></h2></div>
+          <div className="learning-content"><p className="about-lead">Curiosity is a work in progress.</p><p className="body-copy">Alongside my Management background, I’m learning the fundamentals of web development and databases. These are areas I’m actively practising rather than claiming as professional expertise.</p><div className="learning-tags">{learning.map((item, i) => <span key={item}><b>0{i + 1}</b>{item}</span>)}</div><div className="learning-note"><Code2 size={18}/><span>Learning by building, experimenting and improving.</span></div></div>
         </section>
 
         <section className="contact-section section-wrap" id="contact">
-          <p className="eyebrow">04 / HAVE A PROJECT IN MIND?</p><h2>Let's make<br/><span className="accent">something good.</span></h2>
-          <p className="body-copy contact-copy">Have an idea, an opportunity, or just want to connect? I'd be happy to hear from you.</p>
-          <a className="button button-primary contact-button" href="mailto:hello@aarifk.com.np">Say hello <Mail size={17}/></a>
-          <div className="contact-bottom"><span>NEPAL · 2026</span><a href="https://github.com/aarifk1704" target="_blank" rel="noreferrer"><Github size={17}/> GitHub <ArrowUpRight size={14}/></a></div>
+          <p className="eyebrow">05 / GET IN TOUCH</p>
+          <h2>Good things start<br/><span className="accent">with a conversation.</span></h2>
+          <p className="body-copy contact-copy">Have an opportunity, a question or simply want to connect? I’d be glad to hear from you.</p>
+          <a className="button button-primary contact-button" href="mailto:aarifk1704@gmail.com">Email me <Mail size={17}/></a>
+          <div className="contact-grid">
+            <a href="mailto:aarifk1704@gmail.com"><Mail/><span><small>EMAIL</small>aarifk1704@gmail.com</span><ArrowUpRight/></a>
+            <a href="tel:+9779826713034"><Phone/><span><small>PHONE / WHATSAPP</small>+977 9826713034</span><ArrowUpRight/></a>
+            <div><MapPin/><span><small>LOCATION</small>Siraha, Nepal</span></div>
+          </div>
+          <div className="contact-bottom"><span>NEPAL · 2026</span><div className="contact-socials"><a href={socials.github} target="_blank" rel="noreferrer">GITHUB <ArrowUpRight size={13}/></a><a href={socials.instagram} target="_blank" rel="noreferrer">INSTAGRAM <ArrowUpRight size={13}/></a><a href={socials.facebook} target="_blank" rel="noreferrer">FACEBOOK <ArrowUpRight size={13}/></a></div></div>
         </section>
       </main>
-      <footer className="footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">A.</span><span>AARIF<span className="brand-dot">.</span></span></a><span>Designed & built with curiosity.</span><a href="#home">BACK TO TOP ↑</a></footer>
+      <footer className="footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">AK</span><span>AARIF<span className="brand-dot">.</span></span></a><span>Designed with intention. Built while learning.</span><a href="#home">BACK TO TOP ↑</a></footer>
     </div>
   );
 }
