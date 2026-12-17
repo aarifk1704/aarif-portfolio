@@ -40,8 +40,8 @@ function App() {
             <div className="eyebrow"><span className="status-dot"/> PERSONAL PORTFOLIO <span className="eyebrow-divider">/</span> NEPAL</div>
             <p className="intro">Hello, I'm</p>
             <h1>Aarif<br/><span className="accent">Khan.</span></h1>
-            <h2>Management graduate <span>·</span> Curious learner</h2>
-            <p className="hero-description">I’m interested in people, business and technology. With a background in Management and a growing interest in web development, I enjoy learning new skills, taking on challenges and finding thoughtful ways to solve problems.</p>
+            <h2>Management <span>×</span> Technology enthusiast</h2>
+            <p className="hero-description">I bring together a foundation in Management, hands-on experience supporting people, and a growing passion for technology. I’m exploring web development and digital tools while building on my strengths in communication, coordination and problem-solving.</p>
             <div className="hero-actions">
               <a className="button button-primary" href="#about">Get to know me <ArrowUpRight size={17}/></a>
               <a className="button button-ghost" href="#contact">Contact me <ArrowDownRight size={17}/></a>
@@ -71,8 +71,8 @@ function App() {
         <section className="content-section section-wrap" id="about">
           <div className="section-heading"><p className="eyebrow">01 / ABOUT ME</p><h2>Grounded in learning.<br/><span className="muted">Driven by curiosity.</span></h2></div>
           <div className="about-content">
-            <p className="about-lead">I’m Aarif Khan — a motivated learner who enjoys working with people, exploring ideas and developing practical skills.</p>
-            <p className="body-copy">My academic background is in Management. Along the way, I’ve taken part in student leadership, public-speaking activities and community volunteering. I’m also building my knowledge of web technologies and digital tools, one project at a time.</p>
+            <p className="about-lead">I’m Aarif Khan — interested in both the business side of how things work and the technology that can make them better.</p>
+            <p className="body-copy">My background in Management has helped me understand people, organizations and communication. Through my counseling experience, student leadership and public-speaking activities, I’ve developed practical people skills. At the same time, I’m learning web technologies and digital tools, and applying that knowledge through projects.</p>
             <div className="about-facts">
               <div><span>01</span><strong>Management</strong><small>Academic foundation</small></div>
               <div><span>02</span><strong>Communication</strong><small>People-focused mindset</small></div>
