@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowDownRight, ArrowUpRight, BriefcaseBusiness, Download, ExternalLink,
-  Github, Instagram, Linkedin, Mail, MapPin, Menu, Moon, Palette, Phone,
+  Github, Instagram, Linkedin, Mail, Menu, Moon, Palette, Phone,
   Sun, X, GraduationCap, Users, Code2, BookOpen, Sparkles, FileText,
   CheckCircle2
 } from 'lucide-react';
@@ -13,6 +13,7 @@ const themes = [
   { id: 'violet', name: 'Violet', accent: '#c2a3ff', bg: '#100c19', panel: '#20182e', text: '#f7f2ff', muted: '#b5a9c8' },
   { id: 'sand', name: 'Sand', accent: '#b77942', bg: '#f5f0e8', panel: '#fffaf2', text: '#27231e', muted: '#6f675d' },
   { id: 'light', name: 'Clean light', accent: '#176b61', bg: '#f4f7f8', panel: '#ffffff', text: '#18252a', muted: '#627078' },
+  { id: 'rosy', name: 'Rosy', accent: '#e78ba8', bg: '#1a1018', panel: '#291923', text: '#fff1f5', muted: '#c5a7b3' },
 ];
 
 const socials = [
@@ -101,7 +102,7 @@ function App() {
       <main>
         <section className="hero section-wrap" id="home">
           <div className="hero-copy reveal">
-            <div className="eyebrow"><span className="status-dot"></span> PERSONAL PORTFOLIO <span className="eyebrow-divider">/</span> NEPAL</div>
+            <div className="eyebrow"><span className="status-dot"></span> PERSONAL PORTFOLIO</div>
             <p className="intro">Hello, I’m</p>
             <h1>Aarif<br/><span className="accent">Khan.</span></h1>
             <h2>Management <span>+</span> Technology</h2>
@@ -113,13 +114,13 @@ function App() {
             <div className="hero-socials">
               <span>FIND ME ONLINE</span>
               {socials.map(({name,href,Icon}) => <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name}><Icon size={18}/></a>)}
-              <span className="location-inline"><MapPin size={14}/> Siraha, Nepal</span>
+
             </div>
           </div>
           <div className="hero-visual reveal">
             <div className="visual-grid"></div><div className="visual-orbit orbit-a"></div><div className="visual-orbit orbit-b"></div>
             <div className="profile-frame">
-              <div className="profile-top"><span>PROFILE / 01</span><span>NEPAL</span></div>
+              <div className="profile-top"><span>PROFILE / 01</span><span>INTRODUCTION</span></div>
               <div className="profile-initials">A<span>K</span></div>
               <div className="profile-bottom"><strong>AARIF KHAN</strong><span>LEARN · CONTRIBUTE · GROW</span></div>
             </div>
@@ -185,7 +186,7 @@ function App() {
           <div className="contact-layout reveal">
             <a className="contact-email" href="mailto:aarifk1704@gmail.com"><Mail size={19}/><span><small>EMAIL</small>aarifk1704@gmail.com</span><ArrowUpRight size={17}/></a>
             <a className="contact-email" href="tel:+9779826713034"><Phone size={19}/><span><small>PHONE</small>+977 9826713034</span><ArrowUpRight size={17}/></a>
-            <div className="contact-email"><MapPin size={19}/><span><small>LOCATION</small>Siraha, Nepal</span></div>
+
           </div>
           <div className="social-footer"><span>CONNECT WITH ME</span>{socials.map(({name,href,Icon}) => <a key={name} href={href} target="_blank" rel="noopener noreferrer"><Icon size={16}/>{name}<ExternalLink size={12}/></a>)}</div>
         </section>
