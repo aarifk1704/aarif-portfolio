@@ -83,7 +83,7 @@ function App() {
           <span className="brand-mark">AK</span><span>AARIF KHAN<span className="brand-dot">.</span></span>
         </a>
         <nav className={menuOpen ? 'nav nav-open' : 'nav'} aria-label="Main navigation">
-          {nav.map(([label, href]) => <a key={label} href={href} onClick={closeMenu}>{label}</a>)}
+          {nav.map(([label, href]) => <a key={label} className="nav-link" href={href} onClick={closeMenu} data-tooltip={`Explore the ${label.toLowerCase()} section`} title={`Go to ${label}`}>{label}</a>)}
           <div className="theme-wrap">
             <button className="theme-trigger" onClick={() => setThemeOpen(v => !v)} aria-expanded={themeOpen} aria-label="Choose website theme">
               <Palette size={16}/><span>Theme</span>
