@@ -164,7 +164,7 @@ function App() {
         <section className="content-section section-wrap cv-section" id="cv">
           <div className="cv-panel reveal">
             <div className="cv-copy"><p className="eyebrow">04 / CURRICULUM VITAE</p><h2>A closer look<br/><span className="muted">at my journey.</span></h2><p className="body-copy">Explore my education, professional experience, leadership activities and skills in one document.</p>
-              <a className="button button-primary" href="/aarif-cv.pdf" target="_blank" rel="noopener noreferrer"><Download size={17}/> Download my CV <ArrowUpRight size={15}/></a>
+              <a className="button button-primary" href="/aarif-cv.html" download="Aarif-Khan-CV.html"><Download size={17}/> Download my CV <ArrowUpRight size={15}/></a>
             </div>
             <div className="cv-document"><div className="cv-paper"><div className="cv-paper-top"><span>CURRICULUM VITAE</span><FileText size={22}/></div><h3>Aarif Khan</h3><p>Management & Technology Enthusiast</p><div className="cv-rule"></div><div className="cv-lines"><i></i><i></i><i></i><i></i><i></i></div><div className="cv-paper-bottom">EDUCATION · EXPERIENCE · SKILLS</div></div><div className="cv-stamp">PDF<br/>CV</div></div>
           </div>
