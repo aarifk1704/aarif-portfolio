@@ -14,6 +14,7 @@ const themes = [
   { id: 'sand', name: 'Sand', accent: '#b77942', bg: '#f5f0e8', panel: '#fffaf2', text: '#27231e', muted: '#6f675d' },
   { id: 'light', name: 'Clean light', accent: '#176b61', bg: '#f4f7f8', panel: '#ffffff', text: '#18252a', muted: '#627078' },
   { id: 'rosy', name: 'Rosy', accent: '#e78ba8', bg: '#1a1018', panel: '#291923', text: '#fff1f5', muted: '#c5a7b3' },
+  { id: 'dark', name: 'Dark', accent: '#f4f4f5', bg: '#050505', panel: '#111111', text: '#f5f5f5', muted: '#a1a1aa' },
 ];
 
 const socials = [
