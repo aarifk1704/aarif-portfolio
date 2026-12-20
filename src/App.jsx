@@ -7,14 +7,10 @@ import {
 } from 'lucide-react';
 
 const themes = [
-  { id: 'midnight', name: 'Midnight', accent: '#70e0cb', bg: '#090d12', panel: '#111923', text: '#f3f6f8', muted: '#9aa6b2' },
-  { id: 'ocean', name: 'Ocean', accent: '#65b9ff', bg: '#07111e', panel: '#101f31', text: '#eff6ff', muted: '#9aadc2' },
-  { id: 'forest', name: 'Forest', accent: '#a4d58a', bg: '#0b120d', panel: '#172219', text: '#f2f7ef', muted: '#a5b3a2' },
-  { id: 'violet', name: 'Violet', accent: '#c2a3ff', bg: '#100c19', panel: '#20182e', text: '#f7f2ff', muted: '#b5a9c8' },
-  { id: 'sand', name: 'Sand', accent: '#b77942', bg: '#f5f0e8', panel: '#fffaf2', text: '#27231e', muted: '#6f675d' },
-  { id: 'light', name: 'Clean light', accent: '#176b61', bg: '#f4f7f8', panel: '#ffffff', text: '#18252a', muted: '#627078' },
   { id: 'rosy', name: 'Rosy', accent: '#e78ba8', bg: '#1a1018', panel: '#291923', text: '#fff1f5', muted: '#c5a7b3' },
   { id: 'dark', name: 'Dark', accent: '#f4f4f5', bg: '#050505', panel: '#111111', text: '#f5f5f5', muted: '#a1a1aa' },
+  { id: 'white', name: 'White', accent: '#176b61', bg: '#f4f7f8', panel: '#ffffff', text: '#18252a', muted: '#627078' },
+  { id: 'ocean', name: 'Ocean Blue', accent: '#65b9ff', bg: '#07111e', panel: '#101f31', text: '#eff6ff', muted: '#9aadc2' },
 ];
 
 const socials = [
@@ -46,7 +42,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
   const [theme, setTheme] = useState(() => {
-    try { return localStorage.getItem('aarif-portfolio-theme') || 'midnight'; } catch { return 'midnight'; }
+    try { return localStorage.getItem('aarif-portfolio-theme') || 'dark'; } catch { return 'dark'; }
   });
   const currentTheme = themes.find(t => t.id === theme) || themes[0];
 
