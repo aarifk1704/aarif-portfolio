@@ -53,3 +53,5 @@ body{background:radial-gradient(ellipse at 78% 8%,color-mix(in srgb,var(--accent
 /* Clear pressed feedback for interactive controls */
 .button:active,.nav-cta:active,.theme-trigger:active,.menu-toggle:active,.contact-email:active{background:var(--accent)!important;color:var(--bg)!important;border-color:var(--accent)!important}
 .theme-option:active{background:var(--accent)!important;color:var(--bg)!important}
+
+html[data-theme="rosy"]{--bg:#1a1018;--panel:#291923;--text:#fff1f5;--muted:#c5a7b3;--line:#49303d;--accent:#e78ba8}
