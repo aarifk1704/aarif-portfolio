@@ -73,7 +73,7 @@ function App() {
     return () => observer.disconnect();
   }, []);
 
-  const nav = [['About', '#about'], ['Experience', '#experience'], ['Education', '#education'], ['CV', '#cv'], ['Contact', '#contact']];
+  const nav = [['About', '#about'], ['Experience', '#experience'], ['Projects', '#projects'], ['Education', '#education'], ['CV', '#cv'], ['Contact', '#contact']];
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -156,6 +156,18 @@ function App() {
           </div>
         </section>
 
+        <section className="content-section section-wrap projects-section" id="projects">
+          <div className="section-heading reveal"><p className="eyebrow">03 / SELECTED PROJECT</p><h2>Learning by<br/><span className="muted">building things.</span></h2><p className="body-copy">A practical project connecting technology, research and a local community topic.</p></div>
+          <article className="project-card reveal">
+            <div className="project-topline"><span>STUDENT PROJECT · SDG 6</span><span>2026</span></div>
+            <div className="project-mark"><BookOpen size={28}/></div>
+            <h3>Golbazar Municipality — Groundwater Watch</h3>
+            <p className="body-copy">A responsive information site that makes published groundwater-level readings from separately identified monitoring wells across Golbazar Municipality easier to explore. Includes searchable records, filters, sorting, summary calculations, themes and an interactive chart.</p>
+            <div className="experience-tags"><span>HTML · CSS · JavaScript</span><span>Data visualisation</span><span>SDG 6</span></div>
+            <a className="project-link" href="https://github.com/aarifk1704/sdg-local-impact" target="_blank" rel="noopener noreferrer">Explore project on GitHub <ArrowUpRight size={16}/></a>
+          </article>
+        </section>
+
         <section className="content-section section-wrap education-section" id="education">
           <div className="section-heading reveal"><p className="eyebrow">03 / EDUCATION & TRAINING</p><h2>Learning that<br/><span className="muted">shapes my path.</span></h2></div>
           <div className="education-list">
@@ -192,7 +204,7 @@ function App() {
           <div className="social-footer"><span>CONNECT WITH ME</span>{socials.map(({name,href,Icon}) => <a key={name} href={href} target="_blank" rel="noopener noreferrer"><Icon size={16}/>{name}<ExternalLink size={12}/></a>)}</div>
         </section>
       </main>
-      <footer className="footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">AK</span><span>AARIF KHAN<span className="brand-dot">.</span></span></a><span>Designed with intention. Built with curiosity.</span><a href="#home">BACK TO TOP ↑</a></footer>
+      <footer className="footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">AK</span><span>AARIF KHAN<span className="brand-dot">.</span></span></a><span>Designed with intention. Built with curiosity.</span><div className="visitor-count"><span>VISITORS</span><img src="https://visitor-badge.laobi.icu/badge?page_id=aarifk.com.np&left_text=visitors&left_color=555555&right_color=2f9d8f" alt="Portfolio visitor counter" loading="lazy"/></div><a href="#home">BACK TO TOP ↑</a></footer>
     </div>
   );
 }
