@@ -92,3 +92,17 @@ html[data-theme="rosy"]{--bg:#1a1018;--panel:#291923;--text:#fff1f5;--muted:#c5a
 @media(prefers-reduced-motion:reduce){
   .nav .nav-link{transition:none}
 }
+
+
+/* Interactive fluid art canvas */
+.fluid-section{display:block;padding-top:78px;padding-bottom:96px;border-top:1px solid var(--line)}
+.fluid-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:24px}
+.fluid-heading h2{font:600 clamp(34px,4vw,52px)/1.08 var(--display);letter-spacing:-2px;margin:13px 0;color:var(--text)}
+.fluid-heading .body-copy{max-width:440px;margin:12px 0 0}
+.fluid-reset{flex-shrink:0;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:11px 15px;border-radius:5px;font:500 11px var(--display);cursor:pointer;transition:border-color .2s,color .2s,transform .2s}
+.fluid-reset:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.fluid-stage{height:330px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--accent) 8%,var(--panel)),var(--panel) 72%);isolation:isolate}
+.fluid-stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+.fluid-hint{position:absolute;right:18px;bottom:15px;color:var(--muted);font-size:8px;letter-spacing:1.8px;pointer-events:none;opacity:.8}
+@media(max-width:700px){.fluid-section{padding-top:65px;padding-bottom:72px}.fluid-heading{align-items:flex-start;flex-direction:column}.fluid-heading h2{font-size:38px}.fluid-stage{height:270px}.fluid-reset{align-self:flex-start}}
+@media(prefers-reduced-motion:reduce){.fluid-reset{transition:none}}
