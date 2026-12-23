@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import FluidCanvas from './FluidCanvas.jsx';
 import {
   ArrowDownRight, ArrowUpRight, BriefcaseBusiness, Download, ExternalLink,
   Github, Instagram, Linkedin, Mail, Menu, Moon, Palette, Phone,
@@ -127,6 +128,8 @@ function App() {
           </div>
           <a className="scroll-cue" href="#about"><span/> SCROLL TO EXPLORE <ArrowDownRight size={14}/></a>
         </section>
+
+        <FluidCanvas />
 
         <section className="content-section section-wrap" id="about">
           <div className="section-heading reveal"><p className="eyebrow">01 / ABOUT</p><h2>People, learning<br/><span className="muted">and progress.</span></h2></div>
