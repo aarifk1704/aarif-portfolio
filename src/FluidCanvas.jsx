@@ -201,6 +201,7 @@ export default function FluidCanvas() {
       pointer.x = p.x; pointer.y = p.y;
       const vx = clamp(pointer.x - pointer.px, -28, 28);
       const vy = clamp(pointer.y - pointer.py, -28, 28);
+      if (pointerDown && Math.hypot(vx, vy) > 0.1) drawBrush(pointer.px, pointer.py, p.x, p.y);
       if (Math.hypot(vx, vy) > 0.3) spawnStream(p.x, p.y, vx, vy, pointerDown ? 8 : 3);
       pointer.px = p.x; pointer.py = p.y;
     };
@@ -272,12 +273,12 @@ export default function FluidCanvas() {
         .fluid-controls button:hover,.fluid-controls select:focus-visible{border-color:var(--accent);color:var(--accent)}
         .fluid-controls button.is-active{background:color-mix(in srgb,var(--accent) 15%,transparent);border-color:var(--accent);color:var(--accent)}
         .fluid-theme-pills{display:flex;gap:5px}
-        .fluid-stage{height:360px;position:relative;overflow:hidden;border:1px solid var(--line);background:#07080f;isolation:isolate}
+        .fluid-stage{width:min(100%,680px);aspect-ratio:1/1;height:auto;margin-inline:auto;position:relative;overflow:hidden;border:1px solid var(--line);background:#07080f;isolation:isolate}
         .fluid-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
         .fluid-hint{position:absolute;right:16px;bottom:13px;color:#c4c8d0;font-size:8px;letter-spacing:1.6px;pointer-events:none;text-shadow:0 1px 5px #000}
         .fluid-reset{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 13px;font:500 10px var(--display);cursor:pointer}
         .fluid-reset:hover{border-color:var(--accent);color:var(--accent)}
-        @media(max-width:700px){.fluid-section{padding-top:65px;padding-bottom:72px}.fluid-heading{align-items:flex-start;flex-direction:column}.fluid-heading h2{font-size:38px}.fluid-stage{height:280px}.fluid-controls{align-items:flex-start}.fluid-control-group{width:100%}.fluid-controls input[type=range]{width:65px}}
+        @media(max-width:700px){.fluid-section{padding-top:65px;padding-bottom:72px}.fluid-heading{align-items:flex-start;flex-direction:column}.fluid-heading h2{font-size:38px}.fluid-stage{width:100%;height:auto;aspect-ratio:1/1}.fluid-controls{align-items:flex-start}.fluid-control-group{width:100%}.fluid-controls input[type=range]{width:65px}}
         @media(prefers-reduced-motion:reduce){.fluid-controls button{transition:none}}
       `}</style>
       <div className="fluid-heading">
