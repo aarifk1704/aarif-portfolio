@@ -17,6 +17,7 @@ export default function FluidCanvas() {
   const canvasRef = useRef(null);
   const [theme, setTheme] = useState('dark');
   const [palette, setPalette] = useState('biolum');
+  const [brush, setBrush] = useState('pen');
   const [brushSize, setBrushSize] = useState(3.5);
   const [trailLength, setTrailLength] = useState(8);
   const [turbulence, setTurbulence] = useState(5);
@@ -32,6 +33,7 @@ export default function FluidCanvas() {
     let particles = [];
     let activeTheme = 'dark';
     let activePalette = 'biolum';
+    let activeBrush = 'pen';
     let size = 3.5, trail = 8, swirl = 5, flowing = true;
     let pointerDown = false;
     const pointer = { x: 0, y: 0, px: 0, py: 0, active: false };
@@ -128,6 +130,62 @@ export default function FluidCanvas() {
       ctx.fill();
       ctx.restore();
     };
+    const drawFlower = (x, y, type) => {
+      const designs = {
+        rose: { petals: 12, hue: 345, layers: 3, shape: 0.82 },
+        lily: { petals: 6, hue: 48, layers: 1, shape: 1.25 },
+        lotus: { petals: 10, hue: 320, layers: 2, shape: 1.08 },
+        daisy: { petals: 12, hue: 48, layers: 1, shape: 0.9 },
+        blossom: { petals: 5, hue: 330, layers: 1, shape: 0.85 },
+        sunflower: { petals: 16, hue: 43, layers: 1, shape: 0.78 },
+      };
+      const design = designs[type] || designs.rose;
+      const radius = Math.max(9, size * 4.8);
+      const petalLength = radius * design.shape;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate((hueIndex * 0.35) % (Math.PI * 2));
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.lineCap = 'round';
+      for (let layer = design.layers - 1; layer >= 0; layer--) {
+        for (let i = 0; i < design.petals; i++) {
+          const angle = (Math.PI * 2 * i) / design.petals + layer * 0.22;
+          ctx.save();
+          ctx.rotate(angle);
+          const length = petalLength * (1 - layer * 0.19);
+          const width = radius * (type === 'lily' ? 0.34 : 0.42) * (1 - layer * 0.19);
+          const hue = design.hue + (i % 3) * 7 - layer * 5;
+          const gradient = ctx.createLinearGradient(0, 0, 0, -length);
+          gradient.addColorStop(0, `hsla(${hue}, 88%, 58%, .98)`);
+          gradient.addColorStop(1, `hsla(${hue + 10}, 95%, 78%, .94)`);
+          ctx.fillStyle = gradient;
+          ctx.strokeStyle = `hsla(${hue - 8}, 75%, 35%, .55)`;
+          ctx.lineWidth = Math.max(0.7, size * 0.16);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(-width * 0.85, -length * 0.28, -width * 0.72, -length * 0.92, 0, -length);
+          ctx.bezierCurveTo(width * 0.72, -length * 0.92, width * 0.85, -length * 0.28, 0, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          if (type === 'lily') {
+            ctx.fillStyle = 'rgba(120,35,50,.65)';
+            for (let dot = 0; dot < 3; dot++) {
+              ctx.beginPath();
+              ctx.arc((dot - 1) * width * 0.2, -length * 0.55, Math.max(0.7, size * 0.12), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
+      }
+      ctx.fillStyle = type === 'sunflower' ? '#56351f' : '#f7d36a';
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(2.5, radius * (type === 'sunflower' ? 0.32 : 0.2)), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      hueIndex = (hueIndex + 0.18) % 4;
+    };
     const flowAngle = (x, y, t) => {
       const scale = 0.0022 + swirl * 0.00028;
       const a = Math.sin(x * scale + t * 0.7) * Math.cos(y * scale - t * 0.5);
@@ -189,8 +247,9 @@ export default function FluidCanvas() {
       const p = coords(e);
       pointerDown = true;
       pointer.x = pointer.px = p.x; pointer.y = pointer.py = p.y; pointer.active = true;
-      drawBrush(p.x, p.y, p.x, p.y);
-      spawnSplash(p.x, p.y, 42);
+      if (activeBrush === 'pen') drawBrush(p.x, p.y, p.x, p.y);
+      else drawFlower(p.x, p.y, activeBrush);
+      spawnSplash(p.x, p.y, 18);
       if (canvas.setPointerCapture) {
         try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* pointer capture may be unavailable */ }
       }
@@ -202,7 +261,19 @@ export default function FluidCanvas() {
       const vx = clamp(pointer.x - pointer.px, -28, 28);
       const vy = clamp(pointer.y - pointer.py, -28, 28);
       if (pointerDown && Math.hypot(vx, vy) > 0.1) drawBrush(pointer.px, pointer.py, p.x, p.y);
-      if (Math.hypot(vx, vy) > 0.3) spawnStream(p.x, p.y, vx, vy, pointerDown ? 8 : 3);
+      const distance = Math.hypot(vx, vy);
+      if (pointerDown && distance > 0.1) {
+        if (activeBrush === 'pen') drawBrush(pointer.px, pointer.py, p.x, p.y);
+        else {
+          const spacing = Math.max(9, size * 3.4);
+          const steps = Math.max(1, Math.ceil(distance / spacing));
+          for (let step = 1; step <= steps; step++) {
+            const ratio = step / steps;
+            drawFlower(pointer.px + vx * ratio, pointer.py + vy * ratio, activeBrush);
+          }
+        }
+      }
+      if (distance > 0.3) spawnStream(p.x, p.y, vx, vy, pointerDown ? 5 : 2);
       pointer.px = p.x; pointer.py = p.y;
     };
     const onUp = () => { pointerDown = false; };
@@ -225,6 +296,7 @@ export default function FluidCanvas() {
     const api = {
       setTheme: name => { activeTheme = name; fillBackground(); spawnSplash(width / 2, height / 2, 56); },
       setPalette: name => { activePalette = name; },
+      setBrush: name => { activeBrush = name; },
       setSize: value => { size = value; },
       setTrail: value => { trail = value; },
       setSwirl: value => { swirl = value; },
@@ -253,6 +325,7 @@ export default function FluidCanvas() {
   const run = action => canvasRef.current?.__fluidApi?.[action]?.();
   const updateTheme = value => { setTheme(value); canvasRef.current?.__fluidApi?.setTheme(value); };
   const updatePalette = value => { setPalette(value); canvasRef.current?.__fluidApi?.setPalette(value); };
+  const updateBrush = value => { setBrush(value); canvasRef.current?.__fluidApi?.setBrush(value); };
   const updateSize = value => { setBrushSize(value); canvasRef.current?.__fluidApi?.setSize(value); };
   const updateTrail = value => { setTrailLength(value); canvasRef.current?.__fluidApi?.setTrail(value); };
   const updateSwirl = value => { setTurbulence(value); canvasRef.current?.__fluidApi?.setSwirl(value); };
@@ -303,6 +376,17 @@ export default function FluidCanvas() {
           </select>
         </div>
         <div className="fluid-control-group">
+          <label>Brush
+            <select aria-label="Drawing brush" value={brush} onChange={e => updateBrush(e.target.value)}>
+              <option value="pen">Smooth pen</option>
+              <option value="rose">Rose petals</option>
+              <option value="lily">Lily</option>
+              <option value="lotus">Lotus</option>
+              <option value="daisy">Daisy</option>
+              <option value="blossom">Cherry blossom</option>
+              <option value="sunflower">Sunflower</option>
+            </select>
+          </label>
           <label>Size <input aria-label="Brush size" type="range" min="1.5" max="8" step="0.5" value={brushSize} onChange={e => updateSize(Number(e.target.value))}/></label>
           <label>Trail <input aria-label="Trail length" type="range" min="1" max="10" value={trailLength} onChange={e => updateTrail(Number(e.target.value))}/></label>
           <label>Swirl <input aria-label="Swirl strength" type="range" min="1" max="10" value={turbulence} onChange={e => updateSwirl(Number(e.target.value))}/></label>
