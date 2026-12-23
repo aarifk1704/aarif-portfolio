@@ -131,58 +131,155 @@ export default function FluidCanvas() {
       ctx.restore();
     };
     const drawFlower = (x, y, type) => {
-      const designs = {
-        rose: { petals: 12, hue: 345, layers: 3, shape: 0.82 },
-        lily: { petals: 6, hue: 48, layers: 1, shape: 1.25 },
-        lotus: { petals: 10, hue: 320, layers: 2, shape: 1.08 },
-        daisy: { petals: 12, hue: 48, layers: 1, shape: 0.9 },
-        blossom: { petals: 5, hue: 330, layers: 1, shape: 0.85 },
-        sunflower: { petals: 16, hue: 43, layers: 1, shape: 0.78 },
+      // Distinct botanical silhouettes and details for every flower species.
+      const radius = Math.max(10, size * 5.2);
+      const paletteHue = pickColor(0).hue;
+      const species = {
+        rose: { count: 5, layers: 4, length: 0.78, width: 0.58, hue: 350, profile: 'round' },
+        lily: { count: 6, layers: 1, length: 1.48, width: 0.29, hue: 48, profile: 'lance' },
+        lotus: { count: 9, layers: 3, length: 1.18, width: 0.48, hue: 326, profile: 'pointed' },
+        daisy: { count: 21, layers: 1, length: 1.02, width: 0.17, hue: 52, profile: 'slim' },
+        blossom: { count: 5, layers: 1, length: 0.92, width: 0.46, hue: 336, profile: 'heart' },
+        sunflower: { count: 25, layers: 2, length: 1.05, width: 0.16, hue: 42, profile: 'slim' },
       };
-      const design = designs[type] || designs.rose;
-      const radius = Math.max(9, size * 4.8);
-      const petalLength = radius * design.shape;
+      const d = species[type] || species.rose;
+      const hue = (d.hue * 0.72 + paletteHue * 0.28 + 360) % 360;
+      const petalPath = (length, halfWidth, profile) => {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        if (profile === 'lance') {
+          ctx.bezierCurveTo(-halfWidth * 0.58, -length * 0.26, -halfWidth * 0.45, -length * 0.78, 0, -length);
+          ctx.bezierCurveTo(halfWidth * 0.45, -length * 0.78, halfWidth * 0.58, -length * 0.26, 0, 0);
+        } else if (profile === 'heart') {
+          ctx.bezierCurveTo(-halfWidth * 1.45, -length * 0.28, -halfWidth * 1.2, -length * 0.92, 0, -length * 0.72);
+          ctx.bezierCurveTo(halfWidth * 1.2, -length * 0.92, halfWidth * 1.45, -length * 0.28, 0, 0);
+        } else if (profile === 'round') {
+          ctx.bezierCurveTo(-halfWidth * 1.5, -length * 0.12, -halfWidth * 1.18, -length * 0.9, 0, -length);
+          ctx.bezierCurveTo(halfWidth * 1.18, -length * 0.9, halfWidth * 1.5, -length * 0.12, 0, 0);
+        } else if (profile === 'slim') {
+          ctx.bezierCurveTo(-halfWidth * 0.72, -length * 0.24, -halfWidth * 0.62, -length * 0.82, 0, -length);
+          ctx.bezierCurveTo(halfWidth * 0.62, -length * 0.82, halfWidth * 0.72, -length * 0.24, 0, 0);
+        } else {
+          ctx.bezierCurveTo(-halfWidth * 1.05, -length * 0.2, -halfWidth * 0.62, -length * 0.82, 0, -length);
+          ctx.bezierCurveTo(halfWidth * 0.62, -length * 0.82, halfWidth * 1.05, -length * 0.2, 0, 0);
+        }
+        ctx.closePath();
+      };
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate((hueIndex * 0.35) % (Math.PI * 2));
+      ctx.rotate((hueIndex * 0.19) % (Math.PI * 2));
       ctx.globalCompositeOperation = 'source-over';
-      ctx.lineCap = 'round';
-      for (let layer = design.layers - 1; layer >= 0; layer--) {
-        for (let i = 0; i < design.petals; i++) {
-          const angle = (Math.PI * 2 * i) / design.petals + layer * 0.22;
-          ctx.save();
-          ctx.rotate(angle);
-          const length = petalLength * (1 - layer * 0.19);
-          const width = radius * (type === 'lily' ? 0.34 : 0.42) * (1 - layer * 0.19);
-          const hue = design.hue + (i % 3) * 7 - layer * 5;
-          const gradient = ctx.createLinearGradient(0, 0, 0, -length);
-          gradient.addColorStop(0, `hsla(${hue}, 88%, 58%, .98)`);
-          gradient.addColorStop(1, `hsla(${hue + 10}, 95%, 78%, .94)`);
-          ctx.fillStyle = gradient;
-          ctx.strokeStyle = `hsla(${hue - 8}, 75%, 35%, .55)`;
-          ctx.lineWidth = Math.max(0.7, size * 0.16);
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.bezierCurveTo(-width * 0.85, -length * 0.28, -width * 0.72, -length * 0.92, 0, -length);
-          ctx.bezierCurveTo(width * 0.72, -length * 0.92, width * 0.85, -length * 0.28, 0, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          if (type === 'lily') {
-            ctx.fillStyle = 'rgba(120,35,50,.65)';
-            for (let dot = 0; dot < 3; dot++) {
-              ctx.beginPath();
-              ctx.arc((dot - 1) * width * 0.2, -length * 0.55, Math.max(0.7, size * 0.12), 0, Math.PI * 2);
-              ctx.fill();
+      ctx.lineJoin = 'round';
+
+      if (type === 'rose') {
+        // Layered cupped petals curl inward into a recognisable rose bud.
+        for (let layer = 3; layer >= 0; layer--) {
+          const count = 5 + layer * 2;
+          const len = radius * (0.48 + layer * 0.16);
+          for (let i = 0; i < count; i++) {
+            ctx.save();
+            ctx.rotate((Math.PI * 2 * i) / count + layer * 0.43);
+            const w = radius * (0.34 + layer * 0.055);
+            const grad = ctx.createLinearGradient(0, 0, 0, -len);
+            grad.addColorStop(0, 'hsl(' + (hue - 15) + ',78%,39%)');
+            grad.addColorStop(0.55, 'hsl(' + hue + ',86%,' + (54 + layer * 2) + '%)');
+            grad.addColorStop(1, 'hsl(' + (hue + 5) + ',92%,78%)');
+            ctx.fillStyle = grad;
+            ctx.strokeStyle = 'hsla(' + (hue - 18) + ',70%,30%,.55)';
+            ctx.lineWidth = Math.max(0.7, size * 0.13);
+            ctx.beginPath();
+            ctx.moveTo(0, radius * 0.08);
+            ctx.bezierCurveTo(-w * 1.3, -len * 0.08, -w * 1.2, -len * 0.9, 0, -len);
+            ctx.bezierCurveTo(w * 1.2, -len * 0.9, w * 1.3, -len * 0.08, 0, radius * 0.08);
+            ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+        }
+        ctx.fillStyle = 'hsl(' + (hue - 22) + ',75%,34%)';
+        ctx.beginPath(); ctx.arc(0, 0, radius * 0.19, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'hsl(' + (hue + 4) + ',90%,72%)';
+        ctx.lineWidth = Math.max(1, size * 0.16);
+        ctx.beginPath(); ctx.arc(0, 0, radius * 0.12, 0.2, Math.PI * 1.7); ctx.stroke();
+      } else {
+        for (let layer = d.layers - 1; layer >= 0; layer--) {
+          const count = d.count + (type === 'lotus' && layer ? 2 : 0);
+          const rotation = type === 'lotus' ? layer * 0.19 : type === 'sunflower' ? layer * 0.07 : 0;
+          for (let i = 0; i < count; i++) {
+            ctx.save();
+            ctx.rotate((Math.PI * 2 * i) / count + rotation);
+            const length = radius * d.length * (1 - layer * (type === 'lotus' ? 0.17 : 0.1));
+            const width = radius * d.width * (1 - layer * 0.08);
+            const petalHue = hue + (i % 4) * 3 - layer * 5;
+            const grad = ctx.createLinearGradient(0, 0, 0, -length);
+            grad.addColorStop(0, 'hsl(' + (petalHue - 8) + ',82%,' + (type === 'sunflower' ? 48 : 52) + '%)');
+            grad.addColorStop(0.58, 'hsl(' + petalHue + ',88%,68%)');
+            grad.addColorStop(1, 'hsl(' + (petalHue + 8) + ',95%,86%)');
+            ctx.fillStyle = grad;
+            ctx.strokeStyle = 'hsla(' + (petalHue - 10) + ',65%,35%,.48)';
+            ctx.lineWidth = Math.max(0.65, size * 0.11);
+            petalPath(length, width, d.profile);
+            ctx.fill(); ctx.stroke();
+            if (type === 'lily') {
+              ctx.strokeStyle = 'rgba(125,45,35,.65)';
+              ctx.lineWidth = Math.max(0.65, size * 0.1);
+              ctx.beginPath(); ctx.moveTo(0, -length * 0.08);
+              ctx.quadraticCurveTo(0, -length * 0.48, 0, -length * 0.83); ctx.stroke();
+              for (let dot = 0; dot < 4; dot++) {
+                ctx.fillStyle = 'rgba(120,35,42,.72)';
+                ctx.beginPath();
+                ctx.arc((dot % 2 ? 1 : -1) * width * (0.24 + Math.floor(dot / 2) * 0.16), -length * (0.42 + Math.floor(dot / 2) * 0.1), Math.max(0.65, size * 0.1), 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+            if (type === 'blossom') {
+              ctx.strokeStyle = 'rgba(255,245,248,.55)';
+              ctx.lineWidth = Math.max(0.6, size * 0.1);
+              ctx.beginPath(); ctx.moveTo(0, -length * 0.12); ctx.lineTo(0, -length * 0.68); ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+        if (type === 'lily' || type === 'blossom') {
+          ctx.strokeStyle = type === 'lily' ? '#d6a43b' : '#e8a63b';
+          ctx.lineWidth = Math.max(1, size * 0.18);
+          const stamens = type === 'lily' ? 6 : 8;
+          for (let i = 0; i < stamens; i++) {
+            const a = (Math.PI * 2 * i) / stamens;
+            const reach = radius * (type === 'lily' ? 0.48 : 0.36);
+            ctx.beginPath(); ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(a) * reach, Math.sin(a) * reach); ctx.stroke();
+            ctx.fillStyle = '#f6c84d';
+            ctx.beginPath(); ctx.arc(Math.cos(a) * reach, Math.sin(a) * reach, Math.max(1.2, size * 0.2), 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = '#bd7a35';
+          ctx.beginPath(); ctx.arc(0, 0, radius * 0.13, 0, Math.PI * 2); ctx.fill();
+        } else {
+          const centerR = radius * (type === 'sunflower' ? 0.36 : type === 'lotus' ? 0.2 : 0.23);
+          ctx.fillStyle = type === 'sunflower' ? '#50301d' : type === 'lotus' ? '#f2b94f' : '#d99a24';
+          ctx.beginPath(); ctx.arc(0, 0, centerR, 0, Math.PI * 2); ctx.fill();
+          if (type === 'sunflower') {
+            // Dense seed head with a spiral arrangement of individual seeds.
+            ctx.fillStyle = '#b77a35';
+            for (let i = 0; i < 52; i++) {
+              const a = i * 2.399;
+              const r = centerR * Math.sqrt(i / 52);
+              ctx.beginPath(); ctx.arc(Math.cos(a) * r, Math.sin(a) * r, Math.max(0.55, size * 0.11), 0, Math.PI * 2); ctx.fill();
+            }
+          } else if (type === 'daisy') {
+            ctx.fillStyle = '#fff0a8';
+            for (let i = 0; i < 14; i++) {
+              const a = (Math.PI * 2 * i) / 14;
+              ctx.beginPath(); ctx.arc(Math.cos(a) * centerR * 0.68, Math.sin(a) * centerR * 0.68, Math.max(0.5, size * 0.07), 0, Math.PI * 2); ctx.fill();
+            }
+          } else {
+            ctx.fillStyle = '#fff0bb';
+            for (let i = 0; i < 11; i++) {
+              const a = (Math.PI * 2 * i) / 11;
+              ctx.beginPath(); ctx.arc(Math.cos(a) * centerR * 0.65, Math.sin(a) * centerR * 0.65, Math.max(0.6, size * 0.08), 0, Math.PI * 2); ctx.fill();
             }
           }
-          ctx.restore();
         }
       }
-      ctx.fillStyle = type === 'sunflower' ? '#56351f' : '#f7d36a';
-      ctx.beginPath();
-      ctx.arc(0, 0, Math.max(2.5, radius * (type === 'sunflower' ? 0.32 : 0.2)), 0, Math.PI * 2);
-      ctx.fill();
       ctx.restore();
       hueIndex = (hueIndex + 0.18) % 4;
     };
@@ -260,7 +357,6 @@ export default function FluidCanvas() {
       pointer.x = p.x; pointer.y = p.y;
       const vx = clamp(pointer.x - pointer.px, -28, 28);
       const vy = clamp(pointer.y - pointer.py, -28, 28);
-      if (pointerDown && Math.hypot(vx, vy) > 0.1) drawBrush(pointer.px, pointer.py, p.x, p.y);
       const distance = Math.hypot(vx, vy);
       if (pointerDown && distance > 0.1) {
         if (activeBrush === 'pen') drawBrush(pointer.px, pointer.py, p.x, p.y);
