@@ -1,136 +1,291 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+
+const THEMES = {
+  dark: { bg: '#07080f', rgb: '7, 8, 15', blend: 'lighter', glow: true, alpha: 0.72, shift: 0 },
+  white: { bg: '#f7f7fb', rgb: '247, 247, 251', blend: 'source-over', glow: false, alpha: 0.42, shift: -18 },
+  rosy: { bg: '#fff1f5', rgb: '255, 241, 245', blend: 'source-over', glow: false, alpha: 0.45, shift: -14 },
+  ocean: { bg: '#07111e', rgb: '7, 17, 30', blend: 'lighter', glow: true, alpha: 0.68, shift: -2 },
+};
+const PALETTES = {
+  biolum: [185, 265, 310, 165],
+  aurora: [140, 175, 210, 270],
+  sunset: [8, 28, 48, 338],
+  cyberRose: [320, 345, 285, 195],
+};
 
 export default function FluidCanvas() {
   const canvasRef = useRef(null);
+  const [theme, setTheme] = useState('dark');
+  const [palette, setPalette] = useState('biolum');
+  const [brushSize, setBrushSize] = useState(3.5);
+  const [trailLength, setTrailLength] = useState(8);
+  const [turbulence, setTurbulence] = useState(5);
+  const [autoFlow, setAutoFlow] = useState(true);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
-    const ctx = canvas.getContext('2d', { alpha: true });
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return undefined;
 
-    let width = 0;
-    let height = 0;
-    let frame = 0;
-    let raf = 0;
-    let last = 0;
-    const pointer = { x: -1000, y: -1000, active: false };
-    const trails = [];
+    let width = 1, height = 1, dpr = 1, time = 0, hueIndex = 0, raf = 0;
+    let particles = [];
+    let activeTheme = 'dark';
+    let activePalette = 'biolum';
+    let size = 3.5, trail = 8, swirl = 5, flowing = true;
+    let pointerDown = false;
+    const pointer = { x: 0, y: 0, px: 0, py: 0, active: false };
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const palette = ['#70e0cb', '#65b9ff', '#e78ba8', '#a78bfa', '#f4b860'];
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
+    const fillBackground = () => {
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = THEMES[activeTheme].bg;
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+    };
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fillBackground();
     };
-
-    const addTrail = (x, y, force = 1) => {
-      trails.push({
-        x, y,
-        vx: (Math.random() - 0.5) * 1.4,
-        vy: (Math.random() - 0.5) * 1.4,
-        radius: 18 + Math.random() * 28,
-        life: 1,
-        decay: 0.006 + Math.random() * 0.008,
-        color: palette[Math.floor(Math.random() * palette.length)],
-        force,
+    const pickColor = (offset = 0) => {
+      const stops = PALETTES[activePalette] || PALETTES.biolum;
+      const idx = Math.floor((hueIndex + offset) % stops.length);
+      const next = (idx + 1) % stops.length;
+      const t = (hueIndex + offset) % 1;
+      const delta = ((stops[next] - stops[idx] + 540) % 360) - 180;
+      return {
+        hue: (stops[idx] + delta * t + 360) % 360,
+        sat: activeTheme === 'dark' || activeTheme === 'ocean' ? 95 : 82,
+        light: clamp(60 + THEMES[activeTheme].shift, 34, 72),
+      };
+    };
+    const spawnParticle = (x, y, vx, vy, override = null, hueOffset = 0) => {
+      const color = pickColor(hueOffset);
+      const life = 48 + Math.random() * 68;
+      particles.push({
+        x, y, px: x, py: y, vx, vy,
+        size: override ?? size * (0.65 + Math.random() * 0.9),
+        ...color, life, maxLife: life,
       });
-      if (trails.length > 95) trails.splice(0, trails.length - 95);
+      if (particles.length > 950) particles.splice(0, particles.length - 950);
     };
-
-    const seed = () => {
-      addTrail(width * 0.28, height * 0.48, 0.8);
-      addTrail(width * 0.72, height * 0.52, 0.8);
-      addTrail(width * 0.5, height * 0.28, 0.65);
-    };
-
-    const draw = (time) => {
-      if (!canvas.isConnected) return;
-      if (!reducedMotion && pointer.active && time - last > 22) {
-        addTrail(pointer.x, pointer.y, 1.2);
-        last = time;
+    const spawnStream = (x, y, vx, vy, count = 5) => {
+      hueIndex = (hueIndex + 0.045) % 4;
+      for (let i = 0; i < count; i++) {
+        const jitter = 0.8 + Math.random() * 1.4;
+        const angle = Math.random() * Math.PI * 2;
+        const spread = (Math.random() - 0.5) * 18;
+        spawnParticle(
+          x + Math.cos(angle) * Math.abs(spread) * 0.4,
+          y + Math.sin(angle) * Math.abs(spread) * 0.4,
+          vx * 0.22 + Math.cos(angle) * jitter,
+          vy * 0.22 + Math.sin(angle) * jitter,
+          null,
+          i * 0.06,
+        );
       }
-      ctx.clearRect(0, 0, width, height);
-      ctx.globalCompositeOperation = 'screen';
-      trails.forEach((p) => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vx *= 0.992;
-        p.vy *= 0.992;
-        p.life -= p.decay;
-        const r = p.radius * (0.65 + p.life * 0.55);
-        const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-        gradient.addColorStop(0, p.color + 'a8');
-        gradient.addColorStop(0.42, p.color + '55');
-        gradient.addColorStop(1, p.color + '00');
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.fillStyle = gradient;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      ctx.globalAlpha = 1;
+    };
+    const spawnSplash = (x, y, count = 72) => {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.12;
+        const speed = 1.6 + Math.random() * 4.8;
+        spawnParticle(
+          x, y, Math.cos(angle) * speed, Math.sin(angle) * speed,
+          size * (0.7 + Math.random() * 0.9), i * 0.04,
+        );
+      }
+      hueIndex = (hueIndex + 0.7) % 4;
+    };
+    const flowAngle = (x, y, t) => {
+      const scale = 0.0022 + swirl * 0.00028;
+      const a = Math.sin(x * scale + t * 0.7) * Math.cos(y * scale - t * 0.5);
+      const b = Math.sin((x + y) * scale * 0.75 - t * 0.45);
+      return (a + b) * Math.PI * (0.85 + swirl * 0.14);
+    };
+    const updateAutoBrushes = () => {
+      const cx = width * 0.5, cy = height * 0.5;
+      const rx = width * 0.34, ry = height * 0.32;
+      const x1 = cx + Math.sin(time * 0.92) * rx;
+      const y1 = cy + Math.sin(time * 1.41 + 0.6) * ry;
+      spawnStream(x1, y1, Math.cos(time * 0.92) * 8, Math.cos(time * 1.41 + 0.6) * 10, 3);
+      const x2 = cx + Math.cos(time * 0.67 + 2.1) * rx * 0.78;
+      const y2 = cy + Math.sin(time * 1.13 + 1.4) * ry * 0.85;
+      spawnStream(x2, y2, -Math.sin(time * 0.67 + 2.1) * 7, Math.cos(time * 1.13 + 1.4) * 8, 2);
+    };
+    const animate = () => {
+      time += 0.014;
+      const t = THEMES[activeTheme];
+      const fade = 0.012 + (11 - trail) * 0.016;
       ctx.globalCompositeOperation = 'source-over';
-      for (let i = trails.length - 1; i >= 0; i--) {
-        if (trails[i].life <= 0) trails.splice(i, 1);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = `rgba(${t.rgb}, ${fade.toFixed(3)})`;
+      ctx.fillRect(0, 0, width, height);
+      if (flowing) updateAutoBrushes();
+      ctx.globalCompositeOperation = t.blend;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const force = 0.08 + swirl * 0.032;
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.px = p.x; p.py = p.y;
+        const angle = flowAngle(p.x, p.y, time);
+        p.vx = (p.vx + Math.cos(angle) * force) * 0.962;
+        p.vy = (p.vy + Math.sin(angle) * force) * 0.962;
+        p.x += p.vx; p.y += p.vy; p.life -= 1;
+        if (p.life <= 0 || p.x < -40 || p.x > width + 40 || p.y < -40 || p.y > height + 40) {
+          particles.splice(i, 1); continue;
+        }
+        const progress = p.life / p.maxLife;
+        const alpha = Math.sin(progress * Math.PI) * t.alpha;
+        const stroke = Math.max(0.5, p.size * (0.35 + progress * 0.85));
+        ctx.beginPath();
+        ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = `hsla(${p.hue.toFixed(1)}, ${p.sat}%, ${p.light}%, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = stroke;
+        ctx.shadowColor = `hsl(${p.hue.toFixed(1)}, ${p.sat}%, ${p.light}%)`;
+        ctx.shadowBlur = t.glow ? stroke * 2.6 : 0;
+        ctx.stroke();
       }
-      if (!reducedMotion) raf = requestAnimationFrame(draw);
+      ctx.shadowBlur = 0;
+      raf = requestAnimationFrame(animate);
     };
-
-    resize();
-    seed();
-    if (reducedMotion) draw(0);
-    else raf = requestAnimationFrame(draw);
-
-    const point = (event) => {
+    const coords = e => {
       const rect = canvas.getBoundingClientRect();
-      pointer.x = event.clientX - rect.left;
-      pointer.y = event.clientY - rect.top;
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
     };
-    const onMove = (event) => { point(event); pointer.active = true; };
-    const onLeave = () => { pointer.active = false; };
-    const onDown = (event) => { point(event); addTrail(pointer.x, pointer.y, 1.8); };
-    const clear = () => { trails.splice(0, trails.length); seed(); if (reducedMotion) draw(0); };
-
-    canvas.addEventListener('pointermove', onMove);
-    canvas.addEventListener('pointerdown', onDown);
-    canvas.addEventListener('pointerleave', onLeave);
-    canvas.addEventListener('pointercancel', onLeave);
+    const onDown = e => {
+      const p = coords(e);
+      pointerDown = true;
+      pointer.x = pointer.px = p.x; pointer.y = pointer.py = p.y; pointer.active = true;
+      spawnSplash(p.x, p.y, 42);
+      canvas.setPointerCapture?.(e.pointerId);
+    };
+    const onMove = e => {
+      const p = coords(e);
+      if (!pointer.active) { pointer.px = p.x; pointer.py = p.y; pointer.active = true; }
+      pointer.x = p.x; pointer.y = p.y;
+      const vx = clamp(pointer.x - pointer.px, -28, 28);
+      const vy = clamp(pointer.y - pointer.py, -28, 28);
+      if (Math.hypot(vx, vy) > 0.3) spawnStream(p.x, p.y, vx, vy, pointerDown ? 8 : 3);
+      pointer.px = p.x; pointer.py = p.y;
+    };
+    const onUp = () => { pointerDown = false; };
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerup', onUp);
+    canvas.addEventListener('pointercancel', onUp);
+    resize();
+    spawnSplash(width * 0.5, height * 0.5, 72);
+    if (reducedMotion) {
+      // Draw one frame for users who request reduced motion; controls remain usable.
+      animate();
+      cancelAnimationFrame(raf);
+    } else {
+      raf = requestAnimationFrame(animate);
+    }
 
-    const resetButton = canvas.parentElement?.querySelector('[data-fluid-reset]');
-    resetButton?.addEventListener('click', clear);
-
+    const api = {
+      setTheme: name => { activeTheme = name; fillBackground(); spawnSplash(width / 2, height / 2, 56); },
+      setPalette: name => { activePalette = name; },
+      setSize: value => { size = value; },
+      setTrail: value => { trail = value; },
+      setSwirl: value => { swirl = value; },
+      setFlow: value => { flowing = value; },
+      splash: () => spawnSplash(width * (0.28 + Math.random() * 0.44), height * (0.28 + Math.random() * 0.44), 84),
+      clear: () => { particles = []; fillBackground(); },
+      save: () => {
+        const link = document.createElement('a');
+        link.download = `fluid-art-${activeTheme}-${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      },
+    };
+    canvas.__fluidApi = api;
     return () => {
       cancelAnimationFrame(raf);
       observer.disconnect();
-      canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerdown', onDown);
-      canvas.removeEventListener('pointerleave', onLeave);
-      canvas.removeEventListener('pointercancel', onLeave);
-      resetButton?.removeEventListener('click', clear);
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onUp);
+      delete canvas.__fluidApi;
     };
   }, []);
 
+  const run = action => canvasRef.current?.__fluidApi?.[action]?.();
+  const updateTheme = value => { setTheme(value); canvasRef.current?.__fluidApi?.setTheme(value); };
+  const updatePalette = value => { setPalette(value); canvasRef.current?.__fluidApi?.setPalette(value); };
+  const updateSize = value => { setBrushSize(value); canvasRef.current?.__fluidApi?.setSize(value); };
+  const updateTrail = value => { setTrailLength(value); canvasRef.current?.__fluidApi?.setTrail(value); };
+  const updateSwirl = value => { setTurbulence(value); canvasRef.current?.__fluidApi?.setSwirl(value); };
+  const updateFlow = () => { const next = !autoFlow; setAutoFlow(next); canvasRef.current?.__fluidApi?.setFlow(next); };
+
   return (
     <section className="fluid-section section-wrap" aria-labelledby="fluid-title">
+      <style>{`
+        .fluid-section{display:block;padding-top:78px;padding-bottom:96px;border-top:1px solid var(--line)}
+        .fluid-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:24px}
+        .fluid-heading h2{font:600 clamp(34px,4vw,52px)/1.08 var(--display);letter-spacing:-2px;margin:13px 0;color:var(--text)}
+        .fluid-heading .body-copy{max-width:440px;margin:12px 0 0}
+        .fluid-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;margin-top:12px;border:1px solid var(--line);background:var(--panel)}
+        .fluid-control-group{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+        .fluid-controls label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px}
+        .fluid-controls input[type=range]{width:76px;accent-color:var(--accent)}
+        .fluid-controls select,.fluid-controls button{border:1px solid var(--line);background:transparent;color:var(--text);padding:8px 10px;font:500 10px var(--display);cursor:pointer}
+        .fluid-controls button:hover,.fluid-controls select:focus-visible{border-color:var(--accent);color:var(--accent)}
+        .fluid-controls button.is-active{background:color-mix(in srgb,var(--accent) 15%,transparent);border-color:var(--accent);color:var(--accent)}
+        .fluid-theme-pills{display:flex;gap:5px}
+        .fluid-stage{height:360px;position:relative;overflow:hidden;border:1px solid var(--line);background:#07080f;isolation:isolate}
+        .fluid-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+        .fluid-hint{position:absolute;right:16px;bottom:13px;color:#c4c8d0;font-size:8px;letter-spacing:1.6px;pointer-events:none;text-shadow:0 1px 5px #000}
+        .fluid-reset{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 13px;font:500 10px var(--display);cursor:pointer}
+        .fluid-reset:hover{border-color:var(--accent);color:var(--accent)}
+        @media(max-width:700px){.fluid-section{padding-top:65px;padding-bottom:72px}.fluid-heading{align-items:flex-start;flex-direction:column}.fluid-heading h2{font-size:38px}.fluid-stage{height:280px}.fluid-controls{align-items:flex-start}.fluid-control-group{width:100%}.fluid-controls input[type=range]{width:65px}}
+        @media(prefers-reduced-motion:reduce){.fluid-controls button{transition:none}}
+      `}</style>
       <div className="fluid-heading">
         <div>
           <p className="eyebrow">INTERACTIVE EXPERIMENT / 01</p>
-          <h2 id="fluid-title">A little room<br/><span className="muted">to play with colour.</span></h2>
-          <p className="body-copy">Move your cursor or finger across the canvas. Tap or click to add a fresh burst of colour.</p>
+          <h2 id="fluid-title">Fluid art, in motion.</h2>
+          <p className="body-copy">Drag, tap and experiment with colour. Create your own glowing currents and save your artwork.</p>
         </div>
-        <button className="fluid-reset" type="button" data-fluid-reset>Reset canvas ↺</button>
+        <button className="fluid-reset" type="button" onClick={() => run('clear')}>Reset canvas ↺</button>
       </div>
-      <div className="fluid-stage">
-        <canvas ref={canvasRef} aria-label="Interactive animated colour canvas. Move or touch to create flowing colour trails." />
-        <span className="fluid-hint">MOVE · TOUCH · CREATE</span>
+      <div className="fluid-stage" style={{ background: THEMES[theme].bg }}>
+        <canvas ref={canvasRef} aria-label="Interactive fluid art canvas. Drag or touch to paint flowing colour trails." />
+        <span className="fluid-hint">MOVE · DRAG · TOUCH · CREATE</span>
+      </div>
+      <div className="fluid-controls">
+        <div className="fluid-control-group">
+          <div className="fluid-theme-pills" role="group" aria-label="Canvas theme">
+            {Object.keys(THEMES).map(name => <button key={name} type="button" className={theme === name ? 'is-active' : ''} aria-pressed={theme === name} onClick={() => updateTheme(name)}>{name === 'ocean' ? 'Ocean' : name[0].toUpperCase() + name.slice(1)}</button>)}
+          </div>
+          <select aria-label="Colour palette" value={palette} onChange={e => updatePalette(e.target.value)}>
+            <option value="biolum">Bioluminescent</option><option value="aurora">Aurora Mist</option><option value="sunset">Sunset Coral</option><option value="cyberRose">Cyber Rose</option>
+          </select>
+        </div>
+        <div className="fluid-control-group">
+          <label>Size <input aria-label="Brush size" type="range" min="1.5" max="8" step="0.5" value={brushSize} onChange={e => updateSize(Number(e.target.value))}/></label>
+          <label>Trail <input aria-label="Trail length" type="range" min="1" max="10" value={trailLength} onChange={e => updateTrail(Number(e.target.value))}/></label>
+          <label>Swirl <input aria-label="Swirl strength" type="range" min="1" max="10" value={turbulence} onChange={e => updateSwirl(Number(e.target.value))}/></label>
+        </div>
+        <div className="fluid-control-group">
+          <button type="button" className={autoFlow ? 'is-active' : ''} aria-pressed={autoFlow} onClick={updateFlow}>Auto Flow: {autoFlow ? 'On' : 'Off'}</button>
+          <button type="button" onClick={() => run('splash')}>Splash</button>
+          <button type="button" onClick={() => run('clear')}>Clear</button>
+          <button type="button" className="is-active" onClick={() => run('save')}>Save PNG ↓</button>
+        </div>
       </div>
     </section>
   );
