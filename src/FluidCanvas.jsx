@@ -105,6 +105,29 @@ export default function FluidCanvas() {
       }
       hueIndex = (hueIndex + 0.7) % 4;
     };
+    // Paint a visible stroke directly to the canvas as well as adding fluid particles.
+    // This makes click-and-drag drawing reliable even when particle trails are subtle.
+    const drawBrush = (x1, y1, x2, y2) => {
+      const hue = (hueIndex * 90 + 185) % 360;
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 0.9;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = `hsl(${hue}, 95%, 62%)`;
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.lineWidth = Math.max(3, size * 2.8);
+      ctx.shadowColor = ctx.strokeStyle;
+      ctx.shadowBlur = THEMES[activeTheme].glow ? 18 : 5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x2, y2, Math.max(2, size * 1.4), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
     const flowAngle = (x, y, t) => {
       const scale = 0.0022 + swirl * 0.00028;
       const a = Math.sin(x * scale + t * 0.7) * Math.cos(y * scale - t * 0.5);
@@ -166,8 +189,11 @@ export default function FluidCanvas() {
       const p = coords(e);
       pointerDown = true;
       pointer.x = pointer.px = p.x; pointer.y = pointer.py = p.y; pointer.active = true;
+      drawBrush(p.x, p.y, p.x, p.y);
       spawnSplash(p.x, p.y, 42);
-      canvas.setPointerCapture?.(e.pointerId);
+      if (canvas.setPointerCapture) {
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* pointer capture may be unavailable */ }
+      }
     };
     const onMove = e => {
       const p = coords(e);
