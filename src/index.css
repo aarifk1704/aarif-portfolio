@@ -147,3 +147,44 @@ html[data-theme="ocean"] .nav-open{background:#101f31}
  .hero-visual .orbit-a{width:min(112%,340px);height:210px}
  .hero-visual .orbit-b{width:min(88%,275px);height:330px}
 }
+
+
+/* Highly visible orbital paths: layered behind and in front of the profile image. */
+.hero-visual .visual-orbit{
+  border-width:2px;
+  border-color:color-mix(in srgb,var(--accent) 72%,transparent);
+  opacity:.95;
+  filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 30%,transparent));
+}
+.hero-visual .profile-rings-front{
+  position:absolute;
+  z-index:4;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:visible;
+  pointer-events:none;
+}
+.hero-visual .front-ring{
+  fill:none;
+  stroke:var(--accent);
+  stroke-width:2.2;
+  stroke-linecap:round;
+  stroke-dasharray:2 11;
+  opacity:.9;
+  transform-box:fill-box;
+  transform-origin:center;
+  filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 60%,transparent));
+}
+.hero-visual .ring-one{animation:front-orbit-one 8s linear infinite!important}
+.hero-visual .ring-two{stroke-width:1.6;stroke-dasharray:36 12 3 12;opacity:.7;animation:front-orbit-two 12s linear infinite!important}
+.hero-visual .ring-three{stroke-width:2.5;stroke-dasharray:1 15;opacity:.8;animation:front-orbit-three 10s linear infinite!important}
+.hero-visual .ring-four{stroke-width:1.5;stroke-dasharray:48 18;opacity:.65;animation:front-orbit-four 15s linear infinite!important}
+@keyframes front-orbit-one{from{transform:rotate(0deg) translateY(-5px)}to{transform:rotate(360deg) translateY(-5px)}}
+@keyframes front-orbit-two{from{transform:rotate(360deg) translateY(8px)}to{transform:rotate(0deg) translateY(8px)}}
+@keyframes front-orbit-three{from{transform:rotate(-25deg) scaleY(.92)}50%{transform:rotate(155deg) scaleY(1.08)}to{transform:rotate(335deg) scaleY(.92)}}
+@keyframes front-orbit-four{from{transform:rotate(0deg) scaleX(.94)}50%{transform:rotate(-180deg) scaleX(1.06)}to{transform:rotate(-360deg) scaleX(.94)}}
+@media(max-width:700px){
+ .hero-visual .profile-rings-front{inset:0}
+ .hero-visual .visual-orbit{max-width:100%}
+}
