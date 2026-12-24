@@ -116,7 +116,7 @@ function App() {
             </div>
           </div>
           <div className="hero-visual reveal">
-            <div className="visual-grid"></div><div className="visual-orbit orbit-a"></div><div className="visual-orbit orbit-b"></div><svg className="profile-spiral" viewBox="0 0 520 520" aria-hidden="true" focusable="false"><path className="spiral-track" d="M260 34 C390 32 492 125 485 260 C478 395 374 491 244 484 C115 477 28 378 36 250 C43 143 119 66 220 76 C322 86 390 160 384 259 C378 350 311 414 228 405 C151 397 103 335 111 261 C118 197 165 151 224 158 C282 165 319 209 311 263 C304 309 270 337 231 330 C196 323 178 295 185 266" /></svg>
+            <div className="visual-grid"></div><div className="orbit-ring orbit-ring-1"></div><div className="orbit-ring orbit-ring-2"></div><div className="orbit-ring orbit-ring-3"></div><div className="orbit-ring orbit-ring-4"></div><div className="orbit-ring orbit-ring-5"></div>
             <div className="profile-frame">
               <div className="profile-top"><span>PROFILE / 01</span><span>INTRODUCTION</span></div>
               <img className="profile-photo" src="/IMG_1389.JPG" alt="Aarif Khan" />
