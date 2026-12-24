@@ -41,19 +41,6 @@
 }
 
 
-/* Dedicated creative studio: opened from its own navigation tab, not the home hero. */
+/* Dedicated in-site studio destination, opened from the Fluid Art nav tab. */
 .creative-studio-section{scroll-margin-top:110px}
-.creative-studio-section .section-heading{max-width:760px;margin-bottom:34px}
-.creative-studio-section .section-heading .body-copy{max-width:620px;margin-top:18px}
-.creative-studio-panel{
-  width:100%;
-  padding:clamp(14px,2.5vw,28px);
-  border:1px solid var(--line);
-  background:var(--panel);
-  position:relative;
-}
-.creative-studio-section .fluid-canvas-section{margin:0!important}
-@media(max-width:700px){
- .creative-studio-panel{padding:10px}
- .creative-studio-section{scroll-margin-top:82px}
-}
+@media(max-width:700px){.creative-studio-section{scroll-margin-top:82px}}
