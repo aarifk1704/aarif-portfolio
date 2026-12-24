@@ -188,3 +188,48 @@ html[data-theme="ocean"] .nav-open{background:#101f31}
  .hero-visual .profile-rings-front{inset:0}
  .hero-visual .visual-orbit{max-width:100%}
 }
+
+
+/* Five independent orbit rings, all strictly behind the profile card. */
+.hero-visual .orbit-ring{
+  position:absolute;
+  left:50%;
+  top:50%;
+  z-index:1;
+  display:block;
+  border:1.6px solid color-mix(in srgb,var(--accent) 76%,transparent);
+  border-radius:50%;
+  pointer-events:none;
+  transform-origin:center;
+  will-change:transform;
+  box-shadow:0 0 9px color-mix(in srgb,var(--accent) 18%,transparent);
+}
+.hero-visual .orbit-ring::after{
+  content:"";
+  position:absolute;
+  inset:7px;
+  border:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);
+  border-radius:50%;
+  opacity:.7;
+}
+.hero-visual .orbit-ring-1{width:min(118%,500px);height:66%;animation:back-ring-1 13s ease-in-out infinite}
+.hero-visual .orbit-ring-2{width:78%;height:96%;border-style:dashed;animation:back-ring-2 17s ease-in-out infinite}
+.hero-visual .orbit-ring-3{width:min(132%,550px);height:82%;border-style:dotted;animation:back-ring-3 21s ease-in-out infinite}
+.hero-visual .orbit-ring-4{width:92%;height:108%;border-style:dotted;opacity:.7;animation:back-ring-4 15s ease-in-out infinite}
+.hero-visual .orbit-ring-5{width:min(108%,470px);height:54%;border-style:dashed;opacity:.65;animation:back-ring-5 19s ease-in-out infinite}
+@keyframes back-ring-1{0%,100%{transform:translate(-50%,-50%) rotate(-24deg) translateY(-9px)}50%{transform:translate(-50%,-50%) rotate(22deg) translateY(9px)}}
+@keyframes back-ring-2{0%,100%{transform:translate(-50%,-50%) rotate(38deg) translateX(-8px)}50%{transform:translate(-50%,-50%) rotate(-34deg) translateX(8px)}}
+@keyframes back-ring-3{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes back-ring-4{from{transform:translate(-50%,-50%) rotate(360deg) scale(.94)}to{transform:translate(-50%,-50%) rotate(0deg) scale(1.06)}}
+@keyframes back-ring-5{0%,100%{transform:translate(-50%,-50%) rotate(-52deg) scaleX(.94)}50%{transform:translate(-50%,-50%) rotate(52deg) scaleX(1.06)}}
+.hero-visual .profile-frame{z-index:2}
+@media(max-width:700px){
+ .hero-visual .orbit-ring-1{width:118%;height:68%}
+ .hero-visual .orbit-ring-2{width:82%;height:94%}
+ .hero-visual .orbit-ring-3{width:126%;height:82%}
+ .hero-visual .orbit-ring-4{width:96%;height:104%}
+ .hero-visual .orbit-ring-5{width:116%;height:56%}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-visual .orbit-ring{animation:none}
+}
