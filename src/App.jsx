@@ -103,7 +103,7 @@ function App() {
             <div className="eyebrow"><span className="status-dot"></span> PERSONAL PORTFOLIO</div>
             <p className="intro">Hello, I’m</p>
             <h1>Aarif<br/><span className="accent">Khan.</span></h1>
-            <h2>Management <span>+</span> Technology</h2>
+            <h2>People <span>+</span> Purpose <span>+</span> Progress</h2>
             <p className="hero-description">A people-focused professional with experience in teaching and student counseling, bringing together communication, coordination and a growing interest in web development.</p>
             <div className="hero-actions">
               <a className="button button-primary" href="#experience">Explore my experience <ArrowUpRight size={16}/></a>
