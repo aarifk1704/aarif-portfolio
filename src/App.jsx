@@ -205,16 +205,9 @@ function App() {
           <div className="social-footer"><span>CONNECT WITH ME</span>{socials.map(({name,href,Icon}) => <a key={name} href={href} target="_blank" rel="noopener noreferrer"><Icon size={16}/>{name}<ExternalLink size={12}/></a>)}</div>
         </section>
 
-        <section className="content-section section-wrap creative-studio-section" id="studio">
-          <div className="section-heading reveal">
-            <p className="eyebrow">07 / CREATIVE STUDIO</p>
-            <h2>Make something<br/><span className="muted">beautifully yours.</span></h2>
-            <p className="body-copy">Explore the interactive fluid-art canvas. Choose a brush, experiment with colour and create your own artwork.</p>
-          </div>
-          <div className="creative-studio-panel reveal">
-            <FluidCanvas />
-          </div>
-        </section>
+        <div className="creative-studio-section" id="studio">
+          <FluidCanvas />
+        </div>
       </main>
       <footer className="footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">AK</span><span>AARIF KHAN<span className="brand-dot">.</span></span></a><span>Designed with intention. Built with curiosity.</span><div className="visitor-count"><span>VISITORS</span><img src="https://visitor-badge.laobi.icu/badge?page_id=aarifk.com.np&left_text=visitors&left_color=555555&right_color=2f9d8f" alt="Portfolio visitor counter" loading="lazy"/></div><a href="#home">BACK TO TOP ↑</a></footer>
     </div>
