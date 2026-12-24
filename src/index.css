@@ -233,3 +233,50 @@ html[data-theme="ocean"] .nav-open{background:#101f31}
 @media(prefers-reduced-motion:reduce){
  .hero-visual .orbit-ring{animation:none}
 }
+
+
+/* Final profile orbit: one centered ring, always behind the portrait. */
+.hero-visual .visual-orbit,
+.hero-visual .orbit-ring,
+.hero-visual .profile-spiral{display:none!important}
+.hero-visual .profile-orbit-wrap{
+  position:relative;
+  z-index:1;
+  width:390px;
+  height:470px;
+  display:grid;
+  place-items:center;
+  isolation:isolate;
+}
+.hero-visual .profile-orbit{
+  position:absolute;
+  z-index:0;
+  left:50%;
+  top:50%;
+  width:116%;
+  height:76%;
+  border:1.8px solid color-mix(in srgb,var(--accent) 88%,transparent);
+  border-radius:50%;
+  transform:translate(-50%,-50%) rotate(-24deg);
+  pointer-events:none;
+  animation:portrait-ring-motion 9s ease-in-out infinite;
+  box-shadow:0 0 12px color-mix(in srgb,var(--accent) 24%,transparent);
+}
+.hero-visual .profile-orbit-track{
+  position:absolute;
+  inset:-8px;
+  border:1px dashed color-mix(in srgb,var(--accent) 70%,transparent);
+  border-radius:50%;
+  transform:rotate(18deg);
+  animation:portrait-ring-dash 14s linear infinite;
+}
+.hero-visual .profile-orbit-wrap .profile-frame{position:relative;z-index:1}
+@keyframes portrait-ring-motion{
+  0%,100%{transform:translate(-50%,-50%) rotate(-24deg) scaleY(.94)}
+  50%{transform:translate(-50%,-50%) rotate(24deg) scaleY(1.06)}
+}
+@keyframes portrait-ring-dash{to{transform:rotate(378deg)}}
+@media(max-width:700px){
+ .hero-visual .profile-orbit-wrap{width:100%;height:340px}
+ .hero-visual .profile-orbit{width:116%;height:78%}
+}
