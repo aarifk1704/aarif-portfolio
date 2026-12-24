@@ -112,3 +112,6 @@ html[data-theme="ocean"] .nav-open{background:#101f31}
 .fluid-hint{position:absolute;right:18px;bottom:15px;color:var(--muted);font-size:8px;letter-spacing:1.8px;pointer-events:none;opacity:.8}
 @media(max-width:700px){.fluid-section{padding-top:65px;padding-bottom:72px}.fluid-heading{align-items:flex-start;flex-direction:column}.fluid-heading h2{font-size:38px}.fluid-stage{height:270px}.fluid-reset{align-self:flex-start}}
 @media(prefers-reduced-motion:reduce){.fluid-reset{transition:none}}
+
+/* Animated dotted spiral orbit around the portrait */
+.profile-spiral{position:absolute;z-index:1;width:min(112%,520px);height:auto;aspect-ratio:1;overflow:visible;pointer-events:none;opacity:.9;transform:rotate(-18deg)}.spiral-track{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:1 10;animation:spiral-drift 18s linear infinite;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--accent) 35%,transparent))}@keyframes spiral-drift{to{stroke-dashoffset:-220}}@media(max-width:700px){.profile-spiral{width:min(118%,410px)}}@media(prefers-reduced-motion:reduce){.spiral-track{animation:none}}
