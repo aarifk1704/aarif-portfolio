@@ -349,3 +349,14 @@ html[data-theme="ocean"] .nav-open{background:#101f31}
 /* Dedicated in-site Fluid Art destination. */
 .creative-studio-section{scroll-margin-top:110px}
 @media(max-width:700px){.creative-studio-section{scroll-margin-top:82px}}
+
+
+/* Dedicated in-site Fluid Art view */
+.creative-studio-section{display:none;scroll-margin-top:110px;padding-top:36px;padding-bottom:72px}
+.studio-view > section:not(.creative-studio-section){display:none!important}
+.studio-view .creative-studio-section{display:block}
+.studio-page-heading{max-width:1180px;margin:0 auto 28px;padding:0 28px}
+.studio-page-heading .eyebrow{margin-top:28px}
+.studio-page-heading h1{margin:8px 0;font-size:clamp(2.2rem,5vw,4rem)}
+.nav-link{font:inherit;cursor:pointer}
+@media(max-width:700px){.studio-page-heading{padding:0 18px}.creative-studio-section{padding-top:20px}}
