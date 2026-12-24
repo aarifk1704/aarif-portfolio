@@ -22,6 +22,7 @@ export default function FluidCanvas() {
   const [trailLength, setTrailLength] = useState(8);
   const [turbulence, setTurbulence] = useState(5);
   const [autoFlow, setAutoFlow] = useState(true);
+  const [autoSplash, setAutoSplash] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -34,8 +35,11 @@ export default function FluidCanvas() {
     let activeTheme = 'dark';
     let activePalette = 'biolum';
     let activeBrush = 'pen';
-    let size = 3.5, trail = 8, swirl = 5, flowing = true;
+    let size = 3.5, trail = 8, swirl = 5, flowing = true, autoSplashEnabled = false;
     let pointerDown = false;
+    const isMobile = window.matchMedia('(max-width: 700px), (pointer: coarse)').matches;
+    const maxParticles = isMobile ? 240 : 520;
+    let isVisible = true, lastFrame = 0;
     const pointer = { x: 0, y: 0, px: 0, py: 0, active: false };
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -52,7 +56,7 @@ export default function FluidCanvas() {
       const rect = canvas.getBoundingClientRect();
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.6);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -78,7 +82,7 @@ export default function FluidCanvas() {
         size: override ?? size * (0.65 + Math.random() * 0.9),
         ...color, life, maxLife: life,
       });
-      if (particles.length > 950) particles.splice(0, particles.length - 950);
+      if (particles.length > maxParticles) particles.splice(0, particles.length - maxParticles);
     };
     const spawnStream = (x, y, vx, vy, count = 5) => {
       hueIndex = (hueIndex + 0.045) % 4;
@@ -299,8 +303,11 @@ export default function FluidCanvas() {
       const y2 = cy + Math.sin(time * 1.13 + 1.4) * ry * 0.85;
       spawnStream(x2, y2, -Math.sin(time * 0.67 + 2.1) * 7, Math.cos(time * 1.13 + 1.4) * 8, 2);
     };
-    const animate = () => {
-      time += 0.014;
+    const animate = timestamp => {
+      if (!isVisible || document.hidden) { raf = 0; return; }
+      if (isMobile && timestamp - lastFrame < 33) { raf = requestAnimationFrame(animate); return; }
+      lastFrame = timestamp;
+      time += isMobile ? 0.018 : 0.014;
       const t = THEMES[activeTheme];
       const fade = 0.012 + (11 - trail) * 0.016;
       ctx.globalCompositeOperation = 'source-over';
@@ -346,7 +353,8 @@ export default function FluidCanvas() {
       pointer.x = pointer.px = p.x; pointer.y = pointer.py = p.y; pointer.active = true;
       if (activeBrush === 'pen') drawBrush(p.x, p.y, p.x, p.y);
       else drawFlower(p.x, p.y, activeBrush);
-      spawnSplash(p.x, p.y, 18);
+      if (autoSplashEnabled) spawnSplash(p.x, p.y, isMobile ? 24 : 36);
+      startAnimation();
       if (canvas.setPointerCapture) {
         try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* pointer capture may be unavailable */ }
       }
@@ -371,23 +379,31 @@ export default function FluidCanvas() {
       }
       if (distance > 0.3) spawnStream(p.x, p.y, vx, vy, pointerDown ? 5 : 2);
       pointer.px = p.x; pointer.py = p.y;
+      if (pointerDown) startAnimation();
     };
     const onUp = () => { pointerDown = false; };
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
+    const observer = 'ResizeObserver' in window ? new ResizeObserver(resize) : null;
+    if (observer) observer.observe(canvas);
+    else window.addEventListener('resize', resize);
+    const visibilityObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+      isVisible = Boolean(entries[0]?.isIntersecting);
+      if (isVisible) startAnimation(); else stopAnimation();
+    }, { threshold: 0.01 }) : null;
+    visibilityObserver?.observe(canvas);
+    const onDocumentVisibility = () => document.hidden ? stopAnimation() : startAnimation();
+    document.addEventListener('visibilitychange', onDocumentVisibility);
     canvas.addEventListener('pointerdown', onDown);
     canvas.addEventListener('pointermove', onMove);
     canvas.addEventListener('pointerup', onUp);
     canvas.addEventListener('pointercancel', onUp);
     resize();
-    spawnSplash(width * 0.5, height * 0.5, 72);
-    if (reducedMotion) {
-      // Draw one frame for users who request reduced motion; controls remain usable.
-      animate();
-      cancelAnimationFrame(raf);
-    } else {
-      raf = requestAnimationFrame(animate);
-    }
+    const startAnimation = () => {
+      if (!reducedMotion && !raf && isVisible && !document.hidden) raf = requestAnimationFrame(animate);
+    };
+    const stopAnimation = () => {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    };
+    startAnimation();
 
     const api = {
       setTheme: name => { activeTheme = name; fillBackground(); spawnSplash(width / 2, height / 2, 56); },
@@ -396,8 +412,9 @@ export default function FluidCanvas() {
       setSize: value => { size = value; },
       setTrail: value => { trail = value; },
       setSwirl: value => { swirl = value; },
-      setFlow: value => { flowing = value; },
-      splash: () => spawnSplash(width * (0.28 + Math.random() * 0.44), height * (0.28 + Math.random() * 0.44), 84),
+      setFlow: value => { flowing = value; if (value) startAnimation(); },
+      setAutoSplash: value => { autoSplashEnabled = value; },
+      splash: () => { spawnSplash(width * (0.28 + Math.random() * 0.44), height * (0.28 + Math.random() * 0.44), isMobile ? 42 : 72); startAnimation(); },
       clear: () => { particles = []; fillBackground(); },
       save: () => {
         const link = document.createElement('a');
@@ -408,8 +425,11 @@ export default function FluidCanvas() {
     };
     canvas.__fluidApi = api;
     return () => {
-      cancelAnimationFrame(raf);
-      observer.disconnect();
+      stopAnimation();
+      observer?.disconnect();
+      visibilityObserver?.disconnect();
+      document.removeEventListener('visibilitychange', onDocumentVisibility);
+      if (!observer) window.removeEventListener('resize', resize);
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
@@ -426,6 +446,7 @@ export default function FluidCanvas() {
   const updateTrail = value => { setTrailLength(value); canvasRef.current?.__fluidApi?.setTrail(value); };
   const updateSwirl = value => { setTurbulence(value); canvasRef.current?.__fluidApi?.setSwirl(value); };
   const updateFlow = () => { const next = !autoFlow; setAutoFlow(next); canvasRef.current?.__fluidApi?.setFlow(next); };
+  const updateAutoSplash = () => { const next = !autoSplash; setAutoSplash(next); canvasRef.current?.__fluidApi?.setAutoSplash(next); };
 
   return (
     <section className="fluid-section section-wrap" aria-labelledby="fluid-title">
@@ -434,20 +455,25 @@ export default function FluidCanvas() {
         .fluid-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:24px}
         .fluid-heading h2{font:600 clamp(34px,4vw,52px)/1.08 var(--display);letter-spacing:-2px;margin:13px 0;color:var(--text)}
         .fluid-heading .body-copy{max-width:440px;margin:12px 0 0}
-        .fluid-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;margin-top:12px;border:1px solid var(--line);background:var(--panel)}
+        .fluid-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;margin-top:12px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
         .fluid-control-group{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-        .fluid-controls label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px}
+        .fluid-controls label{display:flex;align-items:center;gap:7px;color:var(--text);font-size:12px;min-height:40px}
         .fluid-controls input[type=range]{width:76px;accent-color:var(--accent)}
-        .fluid-controls select,.fluid-controls button{border:1px solid var(--line);background:transparent;color:var(--text);padding:8px 10px;font:500 10px var(--display);cursor:pointer}
+        .fluid-controls select,.fluid-controls button{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);padding:9px 11px;min-height:40px;font:600 12px var(--display);cursor:pointer;max-width:100%}
+        .fluid-controls select{min-width:132px;color-scheme:dark}
+        .fluid-controls select option{background:#151923;color:#f7f8fc}
+        html[data-theme="white"] .fluid-controls select,html[data-theme="white"] .fluid-controls select option{background:#fff;color:#18252a;color-scheme:light}
+        html[data-theme="rosy"] .fluid-controls select,html[data-theme="rosy"] .fluid-controls select option{background:#fff7fa;color:#51283b;color-scheme:light}
         .fluid-controls button:hover,.fluid-controls select:focus-visible{border-color:var(--accent);color:var(--accent)}
         .fluid-controls button.is-active{background:color-mix(in srgb,var(--accent) 15%,transparent);border-color:var(--accent);color:var(--accent)}
+        .fluid-controls button:focus-visible,.fluid-controls select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
         .fluid-theme-pills{display:flex;gap:5px}
         .fluid-stage{width:min(100%,680px);aspect-ratio:1/1;height:auto;margin-inline:auto;position:relative;overflow:hidden;border:1px solid var(--line);background:#07080f;isolation:isolate}
         .fluid-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
         .fluid-hint{position:absolute;right:16px;bottom:13px;color:#c4c8d0;font-size:8px;letter-spacing:1.6px;pointer-events:none;text-shadow:0 1px 5px #000}
         .fluid-reset{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 13px;font:500 10px var(--display);cursor:pointer}
         .fluid-reset:hover{border-color:var(--accent);color:var(--accent)}
-        @media(max-width:700px){.fluid-section{padding-top:65px;padding-bottom:72px}.fluid-heading{align-items:flex-start;flex-direction:column}.fluid-heading h2{font-size:38px}.fluid-stage{width:100%;height:auto;aspect-ratio:1/1}.fluid-controls{align-items:flex-start}.fluid-control-group{width:100%}.fluid-controls input[type=range]{width:65px}}
+        @media(max-width:700px){.fluid-section{padding-top:52px;padding-bottom:60px}.fluid-heading{align-items:flex-start;flex-direction:column;gap:12px}.fluid-heading h2{font-size:clamp(30px,9vw,38px)}.fluid-stage{width:100%;height:auto;aspect-ratio:1/1}.fluid-controls{align-items:stretch;padding:12px;gap:12px}.fluid-control-group{width:100%;gap:8px;align-items:center}.fluid-controls label{flex:1;min-width:calc(50% - 8px);justify-content:space-between;flex-wrap:wrap}.fluid-controls input[type=range]{width:min(100%,110px)}.fluid-controls select{flex:1;min-width:0}.fluid-controls button{flex:1 1 auto;min-width:calc(50% - 8px);font-size:12px}.fluid-theme-pills{flex:1;flex-wrap:wrap}.fluid-theme-pills button{min-width:calc(50% - 6px)}}
         @media(prefers-reduced-motion:reduce){.fluid-controls button{transition:none}}
       `}</style>
       <div className="fluid-heading">
