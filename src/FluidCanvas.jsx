@@ -21,7 +21,7 @@ export default function FluidCanvas() {
   const [brushSize, setBrushSize] = useState(3.5);
   const [trailLength, setTrailLength] = useState(8);
   const [turbulence, setTurbulence] = useState(5);
-  const [autoFlow, setAutoFlow] = useState(true);
+  const [autoFlow, setAutoFlow] = useState(false);
   const [autoSplash, setAutoSplash] = useState(false);
 
   useEffect(() => {
@@ -352,7 +352,7 @@ export default function FluidCanvas() {
         ctx.stroke();
       }
       ctx.shadowBlur = 0;
-      raf = requestAnimationFrame(animate);
+      raf = (flowing || particles.length > 0) ? requestAnimationFrame(animate) : 0;
     };
     const coords = e => {
       const rect = canvas.getBoundingClientRect();
@@ -435,12 +435,12 @@ export default function FluidCanvas() {
     };
     paintOpeningArtwork();
     const startAnimation = () => {
-      if (!reducedMotion && !raf && isVisible && !document.hidden) raf = requestAnimationFrame(animate);
+      if (!reducedMotion && !raf && isVisible && !document.hidden && (flowing || particles.length > 0)) raf = requestAnimationFrame(animate);
     };
     const stopAnimation = () => {
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
     };
-    startAnimation();
+    // Keep the canvas idle until the visitor draws, splashes, or enables Auto Flow.
 
     const api = {
       setTheme: name => { activeTheme = name; fillBackground(); spawnSplash(width / 2, height / 2, 56); },
