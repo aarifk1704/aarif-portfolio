@@ -359,3 +359,19 @@ html[data-theme="ocean"] .nav-open{background:#101f31}
 @media(max-width:700px){
   .hero h1{font-size:clamp(88px,17vw,126px);line-height:.95;letter-spacing:-1px}
 }
+
+
+/* Decorative, bold calligraphy inspired by the supplied lettering reference. */
+.hero h1{
+  font-family:'Berkshire Swash',cursive;
+  font-size:clamp(112px,12.8vw,168px);
+  font-weight:400;
+  line-height:.9;
+  letter-spacing:-2px;
+  margin:8px 0 26px;
+  text-shadow:0 2px 0 color-mix(in srgb,var(--accent) 10%,transparent);
+}
+.hero h1 .accent{font-family:inherit}
+@media(max-width:700px){
+ .hero h1{font-size:clamp(88px,17vw,128px);line-height:.94;letter-spacing:-1px}
+}
