@@ -318,3 +318,29 @@ html[data-theme="ocean"] .nav-open{background:#101f31}
  .hero-visual .profile-orbit,.hero-visual .profile-orbit-track,.hero-visual .profile-orbit::after{animation:none!important}
  .hero-visual .profile-orbit::after{offset-distance:25%}
 }
+
+
+/* Put the orbiting marker on the rotating dashed track for reliable motion. */
+.hero-visual .profile-orbit::after{content:none!important}
+.hero-visual .profile-orbit-track{
+  position:absolute;
+  inset:-8px;
+  border:1px dashed color-mix(in srgb,var(--accent) 70%,transparent);
+  border-radius:50%;
+  animation:portrait-ring-dash 8s linear infinite!important;
+  transform-origin:center;
+}
+.hero-visual .profile-orbit-track::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:-6px;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  transform:translateX(-50%);
+  background:var(--accent);
+  border:2px solid var(--bg);
+  box-shadow:0 0 8px var(--accent),0 0 18px color-mix(in srgb,var(--accent) 65%,transparent);
+}
+@keyframes portrait-ring-dash{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
