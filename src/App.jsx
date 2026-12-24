@@ -41,6 +41,7 @@ const education = [
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeView, setActiveView] = useState('portfolio');
   const [themeOpen, setThemeOpen] = useState(false);
   const [theme, setTheme] = useState(() => {
     try { return localStorage.getItem('aarif-portfolio-theme') || 'dark'; } catch { return 'dark'; }
@@ -80,7 +81,7 @@ function App() {
           <span className="brand-mark">AK</span><span>AARIF KHAN<span className="brand-dot">.</span></span>
         </a>
         <nav className={menuOpen ? 'nav nav-open' : 'nav'} aria-label="Main navigation">
-          {nav.map(([label, href]) => <a key={label} className="nav-link" href={href} onClick={closeMenu} data-tooltip={`Explore the ${label.toLowerCase()} section`} title={`Go to ${label}`}>{label}</a>)}
+          {nav.map(([label, href]) => label === 'Fluid Art' ? <button key={label} type="button" className={activeView === 'studio' ? 'nav-link active' : 'nav-link'} onClick={() => { setActiveView('studio'); closeMenu(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-current={activeView === 'studio' ? 'page' : undefined}>Fluid Art</button> : <a key={label} className="nav-link" href={href} onClick={() => { setActiveView('portfolio'); closeMenu(); }} data-tooltip={'Explore the ' + label.toLowerCase() + ' section'} title={'Go to ' + label}>{label}</a>)}
           <div className="theme-wrap">
             <button className="theme-trigger" onClick={() => setThemeOpen(v => !v)} aria-expanded={themeOpen} aria-label="Choose website theme">
               <Palette size={16}/><span>Theme</span>
@@ -97,7 +98,7 @@ function App() {
         <button className="menu-toggle" onClick={() => setMenuOpen(v => !v)} aria-label="Toggle navigation">{menuOpen ? <X/> : <Menu/>}</button>
       </header>
 
-      <main>
+      <main className={activeView === 'studio' ? 'studio-view' : 'portfolio-view'}>
         <section className="hero section-wrap" id="home">
           <div className="hero-copy reveal">
             <div className="eyebrow"><span className="status-dot"></span> PERSONAL PORTFOLIO</div>
@@ -206,6 +207,7 @@ function App() {
         </section>
 
         <div className="creative-studio-section" id="studio">
+          <div className="studio-page-heading"><button type="button" className="button button-ghost" onClick={() => { setActiveView('portfolio'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>← Back to portfolio</button><p className="eyebrow">CREATIVE STUDIO</p><h1>Fluid Art Canvas</h1><p className="body-copy">Create flowing colours, floral patterns and your own artwork.</p></div>
           <FluidCanvas />
         </div>
       </main>
