@@ -116,11 +116,14 @@ function App() {
             </div>
           </div>
           <div className="hero-visual reveal">
-            <div className="visual-grid"></div><div className="orbit-ring orbit-ring-1"></div><div className="orbit-ring orbit-ring-2"></div><div className="orbit-ring orbit-ring-3"></div><div className="orbit-ring orbit-ring-4"></div><div className="orbit-ring orbit-ring-5"></div>
-            <div className="profile-frame">
+            <div className="visual-grid"></div><div className="profile-orbit" aria-hidden="true"><span className="profile-orbit-track"></span></div>
+            <div className="profile-orbit-wrap">
+              <div className="profile-orbit" aria-hidden="true"><span className="profile-orbit-track"></span></div>
+              <div className="profile-frame">
               <div className="profile-top"><span>PROFILE / 01</span><span>INTRODUCTION</span></div>
               <img className="profile-photo" src="/IMG_1389.JPG" alt="Aarif Khan" />
               <div className="profile-bottom"><strong>AARIF KHAN</strong><span>LEARN · CONTRIBUTE · GROW</span></div>
+            </div>
             </div>
             <div className="floating-card float-one"><Users size={17}/> People-first approach</div>
             <div className="floating-card float-two"><Code2 size={17}/> Learning technology</div>
