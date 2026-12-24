@@ -515,6 +515,7 @@ export default function FluidCanvas() {
         </div>
         <div className="fluid-control-group">
           <button type="button" className={autoFlow ? 'is-active' : ''} aria-pressed={autoFlow} onClick={updateFlow}>Auto Flow: {autoFlow ? 'On' : 'Off'}</button>
+          <button type="button" className={autoSplash ? 'is-active' : ''} aria-pressed={autoSplash} onClick={updateAutoSplash}>Auto Splash: {autoSplash ? 'On' : 'Off'}</button>
           <button type="button" onClick={() => run('splash')}>Splash</button>
           <button type="button" onClick={() => run('clear')}>Clear</button>
           <button type="button" className="is-active" onClick={() => run('save')}>Save PNG ↓</button>
