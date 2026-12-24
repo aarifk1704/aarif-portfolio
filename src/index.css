@@ -360,3 +360,49 @@ html[data-theme="ocean"] .nav-open{background:#101f31}
 .studio-page-heading h1{margin:8px 0;font-size:clamp(2.2rem,5vw,4rem)}
 .nav-link{font:inherit;cursor:pointer}
 @media(max-width:700px){.studio-page-heading{padding:0 18px}.creative-studio-section{padding-top:20px}}
+
+
+/* Fluid Art view: clear navigation styling and bring the canvas into view sooner. */
+.nav .nav-link{
+  appearance:none;
+  -webkit-appearance:none;
+  background:transparent;
+  border:0;
+  color:inherit;
+  padding:0;
+  font:inherit;
+  line-height:1.4;
+}
+.nav .nav-link.active{color:var(--accent);font-weight:700}
+.studio-page-heading{
+  max-width:1180px;
+  margin:0 auto 10px;
+  padding:0 28px;
+}
+.studio-page-heading .button-ghost{
+  background:transparent;
+  color:var(--text);
+  border:1px solid var(--line);
+}
+.studio-page-heading .button-ghost:hover{
+  background:var(--panel);
+  color:var(--accent);
+  border-color:var(--accent);
+}
+.studio-page-heading .eyebrow{margin-top:20px;margin-bottom:10px}
+.studio-page-heading h1{
+  margin:6px 0 8px;
+  font:600 clamp(2.1rem,4.4vw,3.5rem)/1.05 var(--display);
+  letter-spacing:-.04em;
+}
+.studio-page-heading .body-copy{margin:8px 0 16px}
+.studio-view .fluid-section{
+  padding-top:14px;
+  padding-bottom:54px;
+}
+.studio-view .fluid-heading{margin-bottom:16px}
+@media(max-width:700px){
+  .studio-page-heading{padding:0 18px;margin-bottom:8px}
+  .studio-page-heading .eyebrow{margin-top:16px}
+  .studio-view .fluid-section{padding-top:12px;padding-bottom:38px}
+}
