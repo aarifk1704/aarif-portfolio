@@ -52,6 +52,12 @@ body{background:radial-gradient(ellipse at 78% 8%,color-mix(in srgb,var(--accent
 .theme-option:active{background:var(--accent)!important;color:var(--bg)!important}
 
 html[data-theme="rosy"]{--bg:#1a1018;--panel:#291923;--text:#fff1f5;--muted:#c5a7b3;--line:#49303d;--accent:#e78ba8}
+html[data-theme="dark"]{--bg:#050505;--panel:#111111;--text:#f5f5f5;--muted:#a1a1aa;--line:#292929;--accent:#f4f4f5}
+html[data-theme="white"]{--bg:#f4f7f8;--panel:#ffffff;--text:#18252a;--muted:#627078;--line:#d9e1e4;--accent:#176b61}
+html[data-theme="ocean"]{--bg:#07111e;--panel:#101f31;--text:#eff6ff;--muted:#9aadc2;--line:#263b52;--accent:#65b9ff}
+html[data-theme="white"] .nav{color:#52616a}
+html[data-theme="white"] .nav-open{background:#ffffff}
+html[data-theme="ocean"] .nav-open{background:#101f31}
 
 /* Selected project and visitor counter */
 .project-card{padding:30px;border:1px solid var(--line);background:var(--panel);border-radius:9px;transition:transform .25s,border-color .25s,box-shadow .25s}
