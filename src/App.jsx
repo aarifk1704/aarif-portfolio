@@ -119,7 +119,7 @@ function App() {
             <div className="visual-grid"></div><div className="visual-orbit orbit-a"></div><div className="visual-orbit orbit-b"></div>
             <div className="profile-frame">
               <div className="profile-top"><span>PROFILE / 01</span><span>INTRODUCTION</span></div>
-              <div className="profile-initials">A<span>K</span></div>
+              <img className="profile-photo" src="/IMG_1389.JPG" alt="Aarif Khan" />
               <div className="profile-bottom"><strong>AARIF KHAN</strong><span>LEARN · CONTRIBUTE · GROW</span></div>
             </div>
             <div className="floating-card float-one"><Users size={17}/> People-first approach</div>
