@@ -116,7 +116,7 @@ function App() {
             </div>
           </div>
           <div className="hero-visual reveal">
-            <div className="visual-grid"></div><div className="profile-orbit" aria-hidden="true"><span className="profile-orbit-track"></span></div>
+            <div className="visual-grid"></div>
             <div className="profile-orbit-wrap">
               <div className="profile-orbit" aria-hidden="true"><span className="profile-orbit-track"></span></div>
               <div className="profile-frame">
