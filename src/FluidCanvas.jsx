@@ -35,7 +35,7 @@ export default function FluidCanvas() {
     let activeTheme = 'dark';
     let activePalette = 'biolum';
     let activeBrush = 'pen';
-    let size = 3.5, trail = 8, swirl = 5, flowing = true, autoSplashEnabled = false;
+    let size = 3.5, trail = 8, swirl = 5, flowing = false, autoSplashEnabled = false;
     let pointerDown = false;
     const isMobile = window.matchMedia('(max-width: 700px), (pointer: coarse)').matches;
     const maxParticles = isMobile ? 240 : 520;
@@ -101,14 +101,25 @@ export default function FluidCanvas() {
       }
     };
     const spawnSplash = (x, y, count = 72) => {
+      // Draw an immediate, visible burst so the button responds even before the next frame.
+      const colors = PALETTES[activePalette] || PALETTES.biolum;
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.lineCap = 'round';
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + Math.random() * 0.12;
+        const reach = 18 + Math.random() * Math.min(width, height) * 0.19;
+        const hue = colors[i % colors.length];
+        ctx.strokeStyle = 'hsla(' + hue + ', 92%, 65%, .82)';
+        ctx.lineWidth = Math.max(1.2, size * (0.45 + Math.random() * 0.45));
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(angle) * 5, y + Math.sin(angle) * 5);
+        ctx.lineTo(x + Math.cos(angle) * reach, y + Math.sin(angle) * reach);
+        ctx.stroke();
         const speed = 1.6 + Math.random() * 4.8;
-        spawnParticle(
-          x, y, Math.cos(angle) * speed, Math.sin(angle) * speed,
-          size * (0.7 + Math.random() * 0.9), i * 0.04,
-        );
+        spawnParticle(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, size * (0.7 + Math.random() * 0.9), i * 0.04);
       }
+      ctx.restore();
       hueIndex = (hueIndex + 0.7) % 4;
     };
     // Paint a visible stroke directly to the canvas as well as adding fluid particles.
@@ -397,6 +408,32 @@ export default function FluidCanvas() {
     canvas.addEventListener('pointerup', onUp);
     canvas.addEventListener('pointercancel', onUp);
     resize();
+    // Start with a small, self-painted botanical composition instead of an empty canvas.
+    // The opening artwork is static; visitors can immediately clear it and start fresh.
+    const paintOpeningArtwork = () => {
+      const base = Math.min(width, height);
+      const oldSize = size;
+      size = Math.max(3.2, Math.min(6.2, base / 92));
+      drawFlower(width * 0.5, height * 0.48, 'rose');
+      size = Math.max(2.8, oldSize * 0.82);
+      drawFlower(width * 0.29, height * 0.34, 'daisy');
+      drawFlower(width * 0.72, height * 0.35, 'lily');
+      drawFlower(width * 0.35, height * 0.72, 'lotus');
+      drawFlower(width * 0.69, height * 0.72, 'blossom');
+      size = oldSize;
+      const colors = PALETTES[activePalette];
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 0.75;
+      ctx.strokeStyle = 'hsla(' + colors[1] + ',70%,65%,.65)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(width * 0.5, height * 0.57);
+      ctx.bezierCurveTo(width * 0.38, height * 0.78, width * 0.61, height * 0.78, width * 0.5, height * 0.96);
+      ctx.stroke();
+      ctx.restore();
+    };
+    paintOpeningArtwork();
     const startAnimation = () => {
       if (!reducedMotion && !raf && isVisible && !document.hidden) raf = requestAnimationFrame(animate);
     };
@@ -414,8 +451,23 @@ export default function FluidCanvas() {
       setSwirl: value => { swirl = value; },
       setFlow: value => { flowing = value; if (value) startAnimation(); },
       setAutoSplash: value => { autoSplashEnabled = value; },
-      splash: () => { spawnSplash(width * (0.28 + Math.random() * 0.44), height * (0.28 + Math.random() * 0.44), isMobile ? 42 : 72); startAnimation(); },
-      clear: () => { particles = []; fillBackground(); },
+      splash: () => {
+        const x = width * (0.28 + Math.random() * 0.44);
+        const y = height * (0.28 + Math.random() * 0.44);
+        spawnSplash(x, y, isMobile ? 28 : 56);
+        startAnimation();
+      },
+      clear: () => {
+        flowing = false;
+        autoSplashEnabled = false;
+        particles = [];
+        fillBackground();
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = THEMES[activeTheme].bg;
+        ctx.fillRect(0, 0, width, height);
+        ctx.restore();
+      },
       save: () => {
         const link = document.createElement('a');
         link.download = `fluid-art-${activeTheme}-${Date.now()}.png`;
@@ -447,6 +499,11 @@ export default function FluidCanvas() {
   const updateSwirl = value => { setTurbulence(value); canvasRef.current?.__fluidApi?.setSwirl(value); };
   const updateFlow = () => { const next = !autoFlow; setAutoFlow(next); canvasRef.current?.__fluidApi?.setFlow(next); };
   const updateAutoSplash = () => { const next = !autoSplash; setAutoSplash(next); canvasRef.current?.__fluidApi?.setAutoSplash(next); };
+  const clearCanvas = () => {
+    setAutoFlow(false);
+    setAutoSplash(false);
+    canvasRef.current?.__fluidApi?.clear();
+  };
 
   return (
     <section className="fluid-section section-wrap" aria-labelledby="fluid-title">
@@ -480,9 +537,9 @@ export default function FluidCanvas() {
         <div>
           <p className="eyebrow">INTERACTIVE EXPERIMENT / 01</p>
           <h2 id="fluid-title">Fluid art, in motion.</h2>
-          <p className="body-copy">Drag, tap and experiment with colour. Create your own glowing currents and save your artwork.</p>
+          <p className="body-copy">A little floral artwork appears when the canvas opens. Press Clear whenever you want a blank canvas, then draw freely with your own brushes and colours.</p>
         </div>
-        <button className="fluid-reset" type="button" onClick={() => run('clear')}>Reset canvas ↺</button>
+        <button className="fluid-reset" type="button" onClick={clearCanvas}>Reset canvas ↺</button>
       </div>
       <div className="fluid-stage" style={{ background: THEMES[theme].bg }}>
         <canvas ref={canvasRef} aria-label="Interactive fluid art canvas. Drag or touch to paint flowing colour trails." />
@@ -517,7 +574,7 @@ export default function FluidCanvas() {
           <button type="button" className={autoFlow ? 'is-active' : ''} aria-pressed={autoFlow} onClick={updateFlow}>Auto Flow: {autoFlow ? 'On' : 'Off'}</button>
           <button type="button" className={autoSplash ? 'is-active' : ''} aria-pressed={autoSplash} onClick={updateAutoSplash}>Auto Splash: {autoSplash ? 'On' : 'Off'}</button>
           <button type="button" onClick={() => run('splash')}>Splash</button>
-          <button type="button" onClick={() => run('clear')}>Clear</button>
+          <button type="button" onClick={clearCanvas}>Clear</button>
           <button type="button" className="is-active" onClick={() => run('save')}>Save PNG ↓</button>
         </div>
       </div>
