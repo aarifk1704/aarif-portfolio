@@ -14,10 +14,14 @@ const themes = [
   { id: 'ocean', name: 'Ocean Blue', accent: '#65b9ff', bg: '#07111e', panel: '#101f31', text: '#eff6ff', muted: '#9aadc2' },
 ];
 
+function FacebookMark({ size = 18 }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8.18h2.75l.41-3.19H13.5V7.6c0-.92.26-1.55 1.59-1.55h1.69V3.2c-.29-.04-1.29-.12-2.45-.12-2.43 0-4.09 1.48-4.09 4.2v2.35H7.5v3.19h2.74V21h3.26Z"/></svg>;
+}
+
 const socials = [
   { name: 'GitHub', href: 'https://github.com/aarifk1704', Icon: Github },
   { name: 'Instagram', href: 'https://www.instagram.com/aarif.0301/', Icon: Instagram },
-  { name: 'Facebook', href: 'https://www.facebook.com/profile.php?id=100076635099458', Icon: ExternalLink },
+  { name: 'Facebook', href: 'https://www.facebook.com/profile.php?id=100076635099458', Icon: FacebookMark },
 ];
 
 const experiences = [
